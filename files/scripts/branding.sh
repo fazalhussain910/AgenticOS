@@ -6,7 +6,7 @@ set -oue pipefail
 # Bazzite and Fedora tools keep working.
 sed -i \
   -e 's/^NAME=.*/NAME="Agentic OS"/' \
-  -e 's/^PRETTY_NAME=.*/PRETTY_NAME="Agentic OS v0.4 (based on Bazzite)"/' \
+  -e 's/^PRETTY_NAME=.*/PRETTY_NAME="Agentic OS v0.5 (based on Bazzite)"/' \
   /usr/lib/os-release
 
 # Our own command must be executable

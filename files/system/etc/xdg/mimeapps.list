@@ -1,0 +1,12 @@
+# Agentic OS: double-click a Windows program (.exe / .msi) to run it with Bottles.
+[Default Applications]
+application/x-ms-dos-executable=com.usebottles.bottles.desktop
+application/x-msdownload=com.usebottles.bottles.desktop
+application/x-msi=com.usebottles.bottles.desktop
+application/vnd.microsoft.portable-executable=com.usebottles.bottles.desktop
+
+[Added Associations]
+application/x-ms-dos-executable=com.usebottles.bottles.desktop;
+application/x-msdownload=com.usebottles.bottles.desktop;
+application/x-msi=com.usebottles.bottles.desktop;
+application/vnd.microsoft.portable-executable=com.usebottles.bottles.desktop;

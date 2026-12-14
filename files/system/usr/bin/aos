@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# aos — the Agentic OS command (v0.4)
+# aos — the Agentic OS command (v0.5)
 # Usage: aos <command> [options]
 
-VERSION="0.4"
+VERSION="0.5"
 cyan=$'\e[38;2;61;214;245m'; bold=$'\e[1m'; dim=$'\e[2m'; red=$'\e[31m'; off=$'\e[0m'
 say()  { echo "${cyan}$*${off}"; }
 fail() { echo "${red}$*${off}" >&2; exit 1; }
@@ -27,6 +27,14 @@ ${bold}Apps${off} ${dim}(from Flathub)${off}
   aos remove <name>     Remove an app
   aos apps              List installed apps
 
+${bold}Gaming & Windows apps${off}
+  aos game              Performance mode on, then open Steam
+  aos run <file.exe>    Run a Windows program (with Bottles)
+
+${bold}Developers${off}
+  aos dev setup         Install Claude Code and check your dev tools
+  aos dev check         Show which dev tools are installed
+
 ${bold}Desktop${off}
   aos mode beauty       All effects on (blur, animations)
   aos mode balanced     Default: looks good, runs fast
@@ -36,7 +44,7 @@ ${bold}Desktop${off}
 
   aos version           Show the aos version
 
-${dim}Coming later: aos game, aos dev setup, aos ask "..."${off}
+${dim}Coming later: aos ask "..." (the built-in AI agent, Win + C)${off}
 HELP
 }
 
@@ -61,6 +69,32 @@ lite() {
       ;;
     *) fail "Use: aos lite on | off" ;;
   esac
+}
+
+bottles() { flatpak run com.usebottles.bottles "$@"; }
+have_flatpak() { flatpak info "$1" >/dev/null 2>&1; }
+
+dev_check() {
+  echo "${bold}Dev tools${off}"
+  for t in git gh node npm python3 code claude distrobox podman; do
+    if command -v "$t" >/dev/null 2>&1; then
+      printf "  ${cyan}✓${off} %-10s %s\n" "$t" "$("$t" --version 2>/dev/null | head -1)"
+    else
+      printf "  ${red}✗${off} %-10s not installed\n" "$t"
+    fi
+  done
+}
+dev_setup() {
+  if command -v claude >/dev/null 2>&1; then
+    say "Claude Code is already installed."
+  else
+    echo "Installing Claude Code (official installer, into your home folder)…"
+    curl -fsSL https://claude.ai/install.sh | bash || fail "Claude Code install failed. Check your internet and try again."
+  fi
+  git config --global init.defaultBranch main 2>/dev/null || true
+  echo; dev_check
+  echo; say "Ready. Open a project folder in the terminal and type: claude"
+  echo "${dim}Tip: sign in to GitHub with: gh auth login${off}"
 }
 
 kwin_set() { kwriteconfig6 --file kwinrc --group "$1" --key "$2" "$3"; }
@@ -162,6 +196,24 @@ case "${1:-help}" in
   remove)  need "$2" remove;  flatpak uninstall "${@:2}" && say "Removed." ;;
   apps)    flatpak list --app --columns=name,application ;;
   mode)    mode "$2" ;;
+  game)
+    mode performance
+    if command -v steam >/dev/null; then (steam >/dev/null 2>&1 &) ; say "Opening Steam…"; fi
+    echo "${dim}Back to normal later with: aos mode balanced${off}"
+    ;;
+  run)
+    [ -n "$2" ] || fail "Use: aos run program.exe"
+    [ -f "$2" ] || fail "File not found: $2"
+    have_flatpak com.usebottles.bottles || { echo "Bottles is not installed yet, installing…"; flatpak install -y flathub com.usebottles.bottles || exit 1; }
+    bottles "$(realpath "$2")"
+    ;;
+  dev)
+    case "$2" in
+      setup) dev_setup ;;
+      check|"") dev_check ;;
+      *) fail "Use: aos dev setup | aos dev check" ;;
+    esac
+    ;;
   shortcuts|keys) shortcuts ;;
   fix)
     echo "Restarting the desktop (your apps stay open)…"

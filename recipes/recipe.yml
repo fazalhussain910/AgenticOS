@@ -6,12 +6,16 @@ base-image: ghcr.io/ublue-os/bazzite
 image-version: stable
 modules:
   # v0.2: packages the macOS-style theme needs
+  # v0.5: developer tools (Node.js for Claude Code and web work, GitHub CLI)
   - type: dnf
     install:
       packages:
         - kvantum
         - git
         - gtk-update-icon-cache
+        - nodejs
+        - npm
+        - gh
   - type: files
     files:
       - source: system
@@ -20,5 +24,6 @@ modules:
     scripts:
       - desktop-theme.sh
       - performance.sh
+      - dev-tools.sh
       - branding.sh
   - type: signing

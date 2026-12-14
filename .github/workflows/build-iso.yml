@@ -1,0 +1,102 @@
+# Agentic OS: build the installer ISO from the published image.
+# Run it by hand: Actions > build-iso > Run workflow.
+# The ISO-building steps are adapted from Bazzite's build_iso.yml (Apache-2.0, ublue-os/bazzite).
+name: build-iso
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: build-iso
+  cancel-in-progress: true
+
+jobs:
+  build-iso:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: read
+    env:
+      IMAGE: ghcr.io/fazalhussain910/agentic-os:latest
+      ISO_NAME: agentic-os-live-amd64.iso
+    steps:
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@ceedf095f4ec1a097402bc6bd80831f2e1a6fde6 # v2.0.0
+        with:
+          tool-cache: true
+
+      - name: Mount container storage (btrfs loopback)
+        run: |
+          sudo truncate -s 110G /mnt/podman-storage.img
+          sudo mkfs.btrfs -f -m single -d single /mnt/podman-storage.img
+          sudo podman system reset --force
+          sudo systemctl stop podman.service
+          LOOP=$(sudo losetup --find --show --direct-io=on /mnt/podman-storage.img)
+          sudo mkdir -p /mnt/podman-storage
+          sudo mount -o compress-force=zstd:2,discard=async,noatime "$LOOP" /mnt/podman-storage
+          sudo mkdir -p /mnt/podman-storage/storage /mnt/podman-storage/tmp
+          sudo mount --bind /mnt/podman-storage/storage /var/lib/containers/storage
+          sudo systemctl start podman.service
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build the live image
+        run: |
+          sudo env TMPDIR=/mnt/podman-storage/tmp podman build \
+            --cap-add sys_admin \
+            --security-opt label=disable \
+            --build-arg BASE_IMAGE="$IMAGE" \
+            --build-arg INSTALL_IMAGE_PAYLOAD="$IMAGE" \
+            --build-arg FLATPAK_DIR_SHORTNAME=kde_flatpaks \
+            -t localhost/payload:latest installer/
+
+      - name: Build the ISO
+        uses: ublue-os/titanoboa@cb43b4bd9a015fa70dd12a92668fb8d928128416
+        id: build
+        with:
+          image-ref: localhost/payload:latest
+          iso-dest: ${{ env.ISO_NAME }}
+
+      - name: Split for GitHub Releases (each file under 2 GB)
+        id: split
+        run: |
+          mkdir -p upload
+          sudo mv "${{ steps.build.outputs.iso-dest }}" "upload/$ISO_NAME"
+          sudo chown -R "$(id -u):$(id -g)" upload
+          cd upload
+          sha256sum "$ISO_NAME" | tee "$ISO_NAME.sha256"
+          ls -lh "$ISO_NAME"
+          split -b 1900M -d -a 2 "$ISO_NAME" "$ISO_NAME.part"
+          rm "$ISO_NAME"
+          parts=$(ls "$ISO_NAME".part* | sort | tr '\n' ' ')
+          # Windows: join the parts with one double-click
+          {
+            echo "@echo off"
+            echo "echo Joining Agentic OS ISO parts..."
+            echo "copy /b $(echo $parts | sed 's/ / + /g') $ISO_NAME"
+            echo "certutil -hashfile $ISO_NAME SHA256"
+            echo "echo Compare the hash above with $ISO_NAME.sha256"
+            echo "pause"
+          } > join-on-windows.bat
+          sed -i 's/$/\r/' join-on-windows.bat
+          printf '#!/bin/sh\ncat %s > %s && sha256sum -c %s.sha256\n' "$parts" "$ISO_NAME" "$ISO_NAME" > join-on-linux.sh
+          ls -lh
+
+      - name: Publish as a GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="iso-$(date -u +%Y%m%d-%H%M)"
+          {
+            echo "Agentic OS installer ISO, built from \`$IMAGE\`."
+            echo
+            echo "1. Download every \`.part\` file, \`join-on-windows.bat\` and the \`.sha256\` file into one folder."
+            echo "2. Double-click \`join-on-windows.bat\`. It makes \`$ISO_NAME\` and shows its SHA256 hash."
+            echo "3. Check the hash matches the \`.sha256\` file."
+            echo "4. Test in VirtualBox first (EFI on, 4+ GB RAM, 64+ GB disk), or flash a USB with Fedora Media Writer or Rufus (DD mode)."
+          } > notes.md
+          gh release create "$TAG" upload/* \
+            --repo "${{ github.repository }}" \
+            --title "Agentic OS ISO ($(date -u +%Y-%m-%d))" \
+            --notes-file notes.md \
+            --prerelease

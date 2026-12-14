@@ -6,11 +6,11 @@ Agentic OS is a custom Linux OS by **Fazal Hussain**: Mac-level design, Windows 
 gaming and Windows apps, developer tools, and a built-in AI agent. It is built with
 [BlueBuild](https://blue-build.org) on top of [Bazzite](https://bazzite.gg) (Fedora Atomic).
 
-> Status: **v0.4, early development.** Branding, the macOS-style look (WhiteSur dark theme by
+> Status: **v0.5, early development.** Branding, the macOS-style look (WhiteSur dark theme by
 > vinceliuice, a top bar, a floating dock and the Agentic OS wallpaper), Windows-style shortcuts,
-> a bigger `aos` command and low-RAM defaults (zram as big as RAM, file indexer and background
-> extras off, `aos lite on|off`) are in. Gaming tools, .exe support, dev tools and the ISO are next.
-> Run `aos shortcuts` to see every shortcut.
+> low-RAM defaults, gaming (`aos game`), Windows programs with Bottles (double-click an `.exe` or
+> `aos run file.exe`), dev tools (VS Code, Node.js, GitHub CLI, `aos dev setup` for Claude Code)
+> and an installer ISO are in. Run `aos help` and `aos shortcuts` to see everything.
 
 ## Try it (on an existing Bazzite install)
 
@@ -43,3 +43,10 @@ Going back is always possible: `sudo bootc rollback`, or pick the previous entry
 ```
 cosign verify --key cosign.pub ghcr.io/fazalhussain910/agentic-os
 ```
+
+## Installer ISO
+
+The ISO is built by hand from the published image: **Actions > build-iso > Run workflow**. It is
+published as a GitHub Release, split into parts under 2 GB each, with `join-on-windows.bat` to
+join them back. The ISO steps in `installer/` and `.github/workflows/build-iso.yml` are adapted
+from [Bazzite](https://github.com/ublue-os/bazzite) (Apache-2.0).
