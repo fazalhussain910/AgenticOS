@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# aos — the Agentic OS command (v0.3)
+# aos — the Agentic OS command (v0.4)
 # Usage: aos <command> [options]
 
-VERSION="0.3"
+VERSION="0.4"
 cyan=$'\e[38;2;61;214;245m'; bold=$'\e[1m'; dim=$'\e[2m'; red=$'\e[31m'; off=$'\e[0m'
 say()  { echo "${cyan}$*${off}"; }
 fail() { echo "${red}$*${off}" >&2; exit 1; }
@@ -18,6 +18,8 @@ ${bold}System${off}
   aos status            Show which OS version you are running
   aos clean             Free up space safely
   aos ram               Show which apps use the most RAM
+  aos boot              Show what slows down startup
+  aos lite on|off       Low-RAM mode: background extras off (default) or back on
 
 ${bold}Apps${off} ${dim}(from Flathub)${off}
   aos search <name>     Find an app
@@ -39,6 +41,27 @@ HELP
 }
 
 need() { [ -n "$1" ] || fail "Please give an app name. Example: aos $2 firefox"; }
+
+LITE_APPS="org.kde.kdeconnect.daemon org.kde.discover.notifier"
+lite() {
+  mkdir -p "$HOME/.config/autostart"
+  case "$1" in
+    on)
+      for a in $LITE_APPS; do rm -f "$HOME/.config/autostart/$a.desktop"; done
+      balooctl6 disable >/dev/null 2>&1 || true
+      say "Lite mode ON: file indexer and background extras stay off. Takes full effect after logout."
+      ;;
+    off)
+      for a in $LITE_APPS; do
+        src="/etc/xdg/autostart/$a.desktop"
+        [ -f "$src" ] && sed 's/^Hidden=true/Hidden=false/' "$src" > "$HOME/.config/autostart/$a.desktop"
+      done
+      balooctl6 enable >/dev/null 2>&1 || true
+      say "Lite mode OFF: KDE Connect, update notifier and file search are back. Takes full effect after logout."
+      ;;
+    *) fail "Use: aos lite on | off" ;;
+  esac
+}
 
 kwin_set() { kwriteconfig6 --file kwinrc --group "$1" --key "$2" "$3"; }
 kwin_reload() {
@@ -128,6 +151,12 @@ case "${1:-help}" in
     echo "${bold}Top 10 apps by RAM${off}"
     ps -eo rss=,comm= --sort=-rss | head -10 | awk '{printf "  %7.0f MB  %s\n", $1/1024, $2}'
     ;;
+  boot)
+    systemd-analyze 2>/dev/null | head -1; echo
+    echo "${bold}Slowest 10 at startup${off}"
+    systemd-analyze blame 2>/dev/null | head -10 | sed 's/^/  /'
+    ;;
+  lite)    lite "$2" ;;
   search)  need "$2" search;  flatpak search "${@:2}" ;;
   install) need "$2" install; flatpak install flathub "${@:2}" && say "Installed." ;;
   remove)  need "$2" remove;  flatpak uninstall "${@:2}" && say "Removed." ;;

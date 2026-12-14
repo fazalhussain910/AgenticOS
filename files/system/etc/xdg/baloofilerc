@@ -1,0 +1,4 @@
+# Agentic OS: the file indexer is off by default to save RAM and disk activity.
+# Turn it on in Settings > Search > File Search if you want full-text file search.
+[Basic Settings]
+Indexing-Enabled=false

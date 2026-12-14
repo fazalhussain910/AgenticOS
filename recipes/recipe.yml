@@ -19,5 +19,6 @@ modules:
   - type: script
     scripts:
       - desktop-theme.sh
+      - performance.sh
       - branding.sh
   - type: signing
