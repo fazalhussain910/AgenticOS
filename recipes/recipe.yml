@@ -1,0 +1,25 @@
+---
+# yaml-language-server: $schema=https://schema.blue-build.org/recipe-v1.json
+# Agentic OS — the best of every OS, the problems of none.
+# Published to ghcr.io/<your-github-name>/agentic-os
+name: agentic-os
+description: The best of every OS. The problems of none.
+
+# We start from Bazzite (KDE, gaming-ready) and build on top of it.
+base-image: ghcr.io/ublue-os/bazzite
+image-version: stable
+
+modules:
+  # 1. Copy our own files (aos command, wallpaper, logo) into the OS
+  - type: files
+    files:
+      - source: system
+        destination: /
+
+  # 2. Branding + permissions
+  - type: script
+    scripts:
+      - branding.sh
+
+  # 3. Sign the image so updates are trusted
+  - type: signing

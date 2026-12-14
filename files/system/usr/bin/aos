@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# aos — the Agentic OS command (v0.1)
+# Usage: aos <command>
+
+VERSION="0.1"
+cyan=$'\e[38;2;61;214;245m'; bold=$'\e[1m'; dim=$'\e[2m'; off=$'\e[0m'
+
+help() {
+  cat <<HELP
+${bold}${cyan}aos${off} — Agentic OS command ${dim}v${VERSION}${off}
+
+  ${bold}aos info${off}       System info, RAM and disk at a glance
+  ${bold}aos update${off}     Update the whole system (safe, applies on reboot)
+  ${bold}aos rollback${off}   Go back to the previous version on next reboot
+  ${bold}aos status${off}     Show which OS version you are running
+  ${bold}aos clean${off}      Free up space safely
+  ${bold}aos version${off}    Show the aos version
+
+${dim}Coming later: aos game, aos mode, aos dev setup, aos ask "..."${off}
+HELP
+}
+
+case "${1:-help}" in
+  info)
+    command -v fastfetch >/dev/null && fastfetch || uname -a
+    echo; echo "${bold}Memory${off}"; free -h
+    echo; echo "${bold}Disk${off}"; df -h / /var/home 2>/dev/null | sed 's/^/  /'
+    ;;
+  update)
+    if command -v ujust >/dev/null; then ujust update; else sudo bootc upgrade; fi
+    echo "${cyan}Done. Restart when you're ready to use the new version.${off}"
+    ;;
+  rollback)
+    sudo bootc rollback && echo "${cyan}Restart to go back to the previous version.${off}"
+    ;;
+  status)
+    sudo bootc status
+    ;;
+  clean)
+    echo "Cleaning unused Flatpak runtimes and old caches…"
+    flatpak uninstall --unused -y 2>/dev/null || true
+    rm -rf "${HOME}/.cache/thumbnails" 2>/dev/null || true
+    echo "${cyan}Done.${off}"; df -h / | tail -1
+    ;;
+  version|-v|--version) echo "aos ${VERSION}" ;;
+  help|-h|--help|*) help ;;
+esac
