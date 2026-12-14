@@ -6,8 +6,9 @@ Agentic OS is a custom Linux OS by **Fazal Hussain**: Mac-level design, Windows 
 gaming and Windows apps, developer tools, and a built-in AI agent. It is built with
 [BlueBuild](https://blue-build.org) on top of [Bazzite](https://bazzite.gg) (Fedora Atomic).
 
-> Status: **v0.1, early development.** Branding and the `aos` command are in. Look, shortcuts,
-> performance tuning and the agent are coming next.
+> Status: **v0.2, early development.** Branding, the `aos` command and the macOS-style look
+> (WhiteSur dark theme by vinceliuice, a top bar, a floating dock and the Agentic OS wallpaper)
+> are in. Windows shortcuts, performance tuning, gaming tools and the agent are coming next.
 
 ## Try it (on an existing Bazzite install)
 

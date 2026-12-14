@@ -1,0 +1,17 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [ { "Name": "Fazal Hussain" } ],
+        "Category": "Global Themes (Plasma 6)",
+        "Description": "Agentic OS default look: WhiteSur dark, top bar and a floating dock",
+        "EnabledByDefault": true,
+        "Id": "com.agenticos.desktop",
+        "License": "GPLv3",
+        "Name": "Agentic OS",
+        "Website": "https://github.com/fazalhussain910/AgenticOS"
+    },
+    "Keywords": "Desktop;Workspace;Appearance;Look and Feel;",
+    "X-KDE-fallbackPackage": "org.kde.breeze.desktop",
+    "X-Plasma-APIVersion": "2",
+    "X-Plasma-MainScript": "defaults"
+}
