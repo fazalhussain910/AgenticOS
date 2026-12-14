@@ -26,4 +26,23 @@ modules:
       - performance.sh
       - dev-tools.sh
       - branding.sh
+  # v0.5: apps download by themselves on first boot with internet (keeps the ISO small)
+  - type: default-flatpaks
+    configurations:
+      - notify: true
+        scope: system
+        install:
+          - org.kde.gwenview
+          - org.kde.okular
+          - org.kde.kcalc
+          - org.kde.haruna
+          - com.github.tchx84.Flatseal
+          - io.github.flattool.Warehouse
+          - com.github.Matoking.protontricks
+          - com.vysp3r.ProtonPlus
+          - com.usebottles.bottles
+          - com.heroicgameslauncher.hgl
+          - org.freedesktop.Platform.VulkanLayer.MangoHud//26.08
+          - org.freedesktop.Platform.VulkanLayer.gamescope//26.08
+
   - type: signing
