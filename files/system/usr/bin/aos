@@ -19,6 +19,7 @@ ${bold}System${off}
   aos clean             Free up space safely
   aos ram               Show which apps use the most RAM
   aos boot              Show what slows down startup
+  aos zram zstd|lz4     zstd: fits more in RAM / lz4: lighter on the CPU (after reboot)
   aos lite on|off       Low-RAM mode: background extras off (default) or back on
 
 ${bold}Apps${off} ${dim}(from Flathub)${off}
@@ -191,6 +192,16 @@ case "${1:-help}" in
     systemd-analyze blame 2>/dev/null | head -10 | sed 's/^/  /'
     ;;
   lite)    lite "$2" ;;
+  zram)
+    case "$2" in
+      zstd|lz4)
+        printf '[zram0]\ncompression-algorithm=%s\nzram-size = min(ram, 16384)\n' "$2" | sudo tee /etc/systemd/zram-generator.conf >/dev/null
+        say "zram will use $2 after the next restart."
+        ;;
+      "") cat /sys/block/zram0/comp_algorithm 2>/dev/null; zramctl 2>/dev/null ;;
+      *) fail "Use: aos zram zstd | aos zram lz4" ;;
+    esac
+    ;;
   search)  need "$2" search;  flatpak search "${@:2}" ;;
   install) need "$2" install; flatpak install flathub "${@:2}" && say "Installed." ;;
   remove)  need "$2" remove;  flatpak uninstall "${@:2}" && say "Removed." ;;
