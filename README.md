@@ -2,7 +2,7 @@
 
 **The best of every OS. The problems of none.**
 
-Agentic OS is a custom Linux OS by **The Agentic State**: Mac-level design, Windows shortcuts,
+Agentic OS is a custom Linux OS by **Fazal Hussain**: Mac-level design, Windows shortcuts,
 gaming and Windows apps, developer tools, and a built-in AI agent. It is built with
 [BlueBuild](https://blue-build.org) on top of [Bazzite](https://bazzite.gg) (Fedora Atomic).
 
