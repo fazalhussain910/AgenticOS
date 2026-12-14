@@ -1,0 +1,36 @@
+# Agentic OS: Windows-style keyboard shortcuts (system defaults; users can still change them).
+# Format for components: active,default,friendly name. Services: one value, several keys split by a tab.
+
+[kwin]
+Window Maximize=Meta+Up	Meta+PgUp,Meta+PgUp,Maximize Window
+Window Minimize=Meta+Down	Meta+PgDown,Meta+PgDown,Minimize Window
+Window Quick Tile Top=none,Meta+Up,Quick Tile Window to the Top
+Window Quick Tile Bottom=none,Meta+Down,Quick Tile Window to the Bottom
+Overview=Meta+Tab	Meta+W,Meta+W,Toggle Overview
+Show Desktop=Meta+D,Meta+D,Peek at Desktop
+Window Close=Alt+F4,Alt+F4,Close Window
+
+[plasmashell]
+next activity=none,Meta+Tab,Walk through activities
+
+[ksmserver]
+Lock Session=Meta+L	Screensaver,Meta+L	Screensaver,Lock Session
+
+[services][org.kde.dolphin.desktop]
+_launch=Meta+E
+
+[services][systemsettings.desktop]
+_launch=Meta+I
+
+[services][org.kde.krunner.desktop]
+_launch=Meta+R	Alt+Space	Alt+F2	Search
+
+[services][org.gnome.Ptyxis.desktop]
+_launch=Ctrl+Alt+T
+
+[services][org.kde.plasma-systemmonitor.desktop]
+_launch=Ctrl+Shift+Esc	Ctrl+Esc
+
+[services][org.kde.spectacle.desktop]
+RectangularRegionScreenShot=Meta+Shift+S	Meta+Shift+Print
+FullScreenScreenShot=Print

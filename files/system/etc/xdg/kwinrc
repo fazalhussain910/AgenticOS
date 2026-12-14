@@ -1,0 +1,8 @@
+[Plugins]
+blurEnabled=true
+contrastEnabled=true
+magiclampEnabled=true
+
+[Effect-blur]
+BlurStrength=6
+

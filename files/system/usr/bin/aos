@@ -1,23 +1,108 @@
 #!/usr/bin/env bash
-# aos — the Agentic OS command (v0.2)
-# Usage: aos <command>
+# aos — the Agentic OS command (v0.3)
+# Usage: aos <command> [options]
 
-VERSION="0.2"
-cyan=$'\e[38;2;61;214;245m'; bold=$'\e[1m'; dim=$'\e[2m'; off=$'\e[0m'
+VERSION="0.3"
+cyan=$'\e[38;2;61;214;245m'; bold=$'\e[1m'; dim=$'\e[2m'; red=$'\e[31m'; off=$'\e[0m'
+say()  { echo "${cyan}$*${off}"; }
+fail() { echo "${red}$*${off}" >&2; exit 1; }
 
 help() {
   cat <<HELP
 ${bold}${cyan}aos${off} — Agentic OS command ${dim}v${VERSION}${off}
 
-  ${bold}aos info${off}       System info, RAM and disk at a glance
-  ${bold}aos update${off}     Update the whole system (safe, applies on reboot)
-  ${bold}aos rollback${off}   Go back to the previous version on next reboot
-  ${bold}aos status${off}     Show which OS version you are running
-  ${bold}aos clean${off}      Free up space safely
-  ${bold}aos version${off}    Show the aos version
+${bold}System${off}
+  aos info              System info, RAM and disk at a glance
+  aos update            Update the whole system (safe, applies on reboot)
+  aos rollback          Go back to the previous version on next reboot
+  aos status            Show which OS version you are running
+  aos clean             Free up space safely
+  aos ram               Show which apps use the most RAM
 
-${dim}Coming later: aos game, aos mode, aos dev setup, aos ask "..."${off}
+${bold}Apps${off} ${dim}(from Flathub)${off}
+  aos search <name>     Find an app
+  aos install <name>    Install an app
+  aos remove <name>     Remove an app
+  aos apps              List installed apps
+
+${bold}Desktop${off}
+  aos mode beauty       All effects on (blur, animations)
+  aos mode balanced     Default: looks good, runs fast
+  aos mode performance  Effects off, maximum speed (for gaming)
+  aos shortcuts         Show the keyboard shortcuts
+  aos fix               Desktop acting weird? Restart it safely
+
+  aos version           Show the aos version
+
+${dim}Coming later: aos game, aos dev setup, aos ask "..."${off}
 HELP
+}
+
+need() { [ -n "$1" ] || fail "Please give an app name. Example: aos $2 firefox"; }
+
+kwin_set() { kwriteconfig6 --file kwinrc --group "$1" --key "$2" "$3"; }
+kwin_reload() {
+  dbus-send --session --type=method_call --dest=org.kde.KWin /KWin org.kde.KWin.reconfigure 2>/dev/null || true
+}
+power() { command -v powerprofilesctl >/dev/null && powerprofilesctl set "$1" 2>/dev/null || true; }
+
+mode() {
+  case "$1" in
+    beauty)
+      kwin_set Plugins blurEnabled true
+      kwin_set Plugins contrastEnabled true
+      kwin_set Plugins wobblywindowsEnabled true
+      kwin_set Plugins magiclampEnabled true
+      kwin_set Effect-blur BlurStrength 10
+      kwrite_anim 1.0
+      power balanced
+      ;;
+    balanced)
+      kwin_set Plugins blurEnabled true
+      kwin_set Plugins contrastEnabled true
+      kwin_set Plugins wobblywindowsEnabled false
+      kwin_set Plugins magiclampEnabled true
+      kwin_set Effect-blur BlurStrength 6
+      kwrite_anim 0.7
+      power balanced
+      ;;
+    performance)
+      kwin_set Plugins blurEnabled false
+      kwin_set Plugins contrastEnabled false
+      kwin_set Plugins wobblywindowsEnabled false
+      kwin_set Plugins magiclampEnabled false
+      kwrite_anim 0
+      power performance
+      ;;
+    *) fail "Use: aos mode beauty | balanced | performance" ;;
+  esac
+  kwin_reload
+  say "Mode set to: $1"
+}
+kwrite_anim() { kwriteconfig6 --file kdeglobals --group KDE --key AnimationDurationFactor "$1"; }
+
+shortcuts() {
+  cat <<KEYS
+${bold}${cyan}Agentic OS shortcuts${off} ${dim}(Win = the Windows/Super key)${off}
+
+  Win                  Open the app menu
+  Win + E              Files
+  Win + D              Show desktop
+  Win + L              Lock screen
+  Win + I              Settings
+  Win + R              Run / search anything
+  Win + Tab            See all windows
+  Win + Up / Down      Maximize / minimize window
+  Win + Left / Right   Snap window to a side
+  Win + V              Clipboard history
+  Win + .              Emoji picker
+  Win + Shift + S      Screenshot of an area
+  Print Screen         Full screenshot
+  Ctrl + Alt + T       Terminal
+  Ctrl + Shift + Esc   Task manager
+  Alt + Tab            Switch windows
+  Alt + F4             Close window
+KEYS
 }
 
 case "${1:-help}" in
@@ -28,20 +113,33 @@ case "${1:-help}" in
     ;;
   update)
     if command -v ujust >/dev/null; then ujust update; else sudo bootc upgrade; fi
-    echo "${cyan}Done. Restart when you're ready to use the new version.${off}"
+    say "Done. Restart when you're ready to use the new version."
     ;;
-  rollback)
-    sudo bootc rollback && echo "${cyan}Restart to go back to the previous version.${off}"
-    ;;
-  status)
-    sudo bootc status
-    ;;
+  rollback) sudo bootc rollback && say "Restart to go back to the previous version." ;;
+  status)   sudo bootc status ;;
   clean)
     echo "Cleaning unused Flatpak runtimes and old caches…"
     flatpak uninstall --unused -y 2>/dev/null || true
     rm -rf "${HOME}/.cache/thumbnails" 2>/dev/null || true
-    echo "${cyan}Done.${off}"; df -h / | tail -1
+    say "Done."; df -h / | tail -1
+    ;;
+  ram)
+    free -h | head -2; echo
+    echo "${bold}Top 10 apps by RAM${off}"
+    ps -eo rss=,comm= --sort=-rss | head -10 | awk '{printf "  %7.0f MB  %s\n", $1/1024, $2}'
+    ;;
+  search)  need "$2" search;  flatpak search "${@:2}" ;;
+  install) need "$2" install; flatpak install flathub "${@:2}" && say "Installed." ;;
+  remove)  need "$2" remove;  flatpak uninstall "${@:2}" && say "Removed." ;;
+  apps)    flatpak list --app --columns=name,application ;;
+  mode)    mode "$2" ;;
+  shortcuts|keys) shortcuts ;;
+  fix)
+    echo "Restarting the desktop (your apps stay open)…"
+    kbuildsycoca6 >/dev/null 2>&1 || true
+    systemctl --user restart plasma-plasmashell.service && say "Desktop restarted."
     ;;
   version|-v|--version) echo "aos ${VERSION}" ;;
-  help|-h|--help|*) help ;;
+  help|-h|--help) help ;;
+  *) echo "${red}Unknown command: $1${off}"; echo; help; exit 1 ;;
 esac
