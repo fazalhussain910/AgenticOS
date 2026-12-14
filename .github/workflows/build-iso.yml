@@ -18,6 +18,7 @@ jobs:
     env:
       IMAGE: ghcr.io/fazalhussain910/agentic-os:latest
       ISO_NAME: agentic-os-live-amd64.iso
+      HAS_IA: ${{ secrets.IA_ACCESS_KEY != '' }}
     steps:
       - name: Free disk space
         uses: jlumbroso/free-disk-space@ceedf095f4ec1a097402bc6bd80831f2e1a6fde6 # v2.0.0
@@ -56,6 +57,27 @@ jobs:
         with:
           image-ref: localhost/payload:latest
           iso-dest: ${{ env.ISO_NAME }}
+
+      - name: Upload the whole ISO to the Internet Archive
+        if: env.HAS_IA == 'true'
+        continue-on-error: true
+        env:
+          IA_ACCESS_KEY: ${{ secrets.IA_ACCESS_KEY }}
+          IA_SECRET_KEY: ${{ secrets.IA_SECRET_KEY }}
+        run: |
+          pip install --quiet internetarchive
+          mkdir -p ~/.config/internetarchive
+          printf '[s3]\naccess = %s\nsecret = %s\n' "$IA_ACCESS_KEY" "$IA_SECRET_KEY" > ~/.config/internetarchive/ia.ini
+          chmod 600 ~/.config/internetarchive/ia.ini
+          ISO="${{ steps.build.outputs.iso-dest }}"
+          sudo chmod a+r "$ISO"
+          ITEM="agentic-os-$(date -u +%Y%m%d-%H%M)"
+          ia upload "$ITEM" "$ISO" --remote-name="$ISO_NAME" --retries 20 \
+            --metadata="mediatype:software" \
+            --metadata="title:Agentic OS installer ISO ($(date -u +%Y-%m-%d))" \
+            --metadata="description:Agentic OS by Fazal Hussain. The best of every OS. The problems of none. Source: https://github.com/fazalhussain910/AgenticOS" \
+            --metadata="subject:linux;operating system;agentic-os"
+          echo "ISO: https://archive.org/download/$ITEM/$ISO_NAME" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Split for GitHub Releases (each file under 2 GB)
         id: split
