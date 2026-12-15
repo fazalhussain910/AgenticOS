@@ -44,6 +44,7 @@ modules:
           - com.vysp3r.ProtonPlus
           - com.usebottles.bottles
           - com.heroicgameslauncher.hgl
+          - org.prismlauncher.PrismLauncher
           - org.freedesktop.Platform.VulkanLayer.MangoHud//26.08
           - org.freedesktop.Platform.VulkanLayer.gamescope//26.08
 

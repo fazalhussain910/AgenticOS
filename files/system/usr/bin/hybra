@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# hybra — the Hybra OS command (v0.6)
+# hybra — the Hybra OS command (v0.7)
 # Usage: hybra <command> [options]
 
-VERSION="0.6"
+VERSION="0.7"
 cyan=$'\e[38;2;61;214;245m'; bold=$'\e[1m'; dim=$'\e[2m'; red=$'\e[31m'; off=$'\e[0m'
 say()  { echo "${cyan}$*${off}"; }
 fail() { echo "${red}$*${off}" >&2; exit 1; }
@@ -45,6 +45,7 @@ ${bold}Desktop${off}
   hybra mode performance  For gaming: effects off, CPU at full speed
   hybra shortcuts         Show the keyboard shortcuts
   hybra fix               Desktop acting weird? Restart it safely
+  hybra reset-desktop     Put back the Hybra top bar, dock and Launchpad
 
   hybra version           Show the hybra version
 
@@ -284,6 +285,15 @@ case "${1:-help}" in
     esac
     ;;
   shortcuts|keys) shortcuts ;;
+  reset-desktop)
+    echo "This puts back the Hybra top bar, dock and Launchpad (your own widgets on the panels are removed)."
+    read -r -p "Continue? [y/N] " a
+    [[ "$a" =~ ^[Yy] ]] || { echo "Nothing changed."; exit 0; }
+    plasma-apply-lookandfeel --apply com.hybraos.desktop --resetLayout >/dev/null 2>&1 \
+      || lookandfeeltool -a com.hybraos.desktop --resetLayout >/dev/null 2>&1 \
+      || fail "Could not reset the desktop. Try: hybra fix"
+    say "Hybra desktop restored."
+    ;;
   fix)
     echo "Restarting the desktop (your apps stay open)…"
     kbuildsycoca6 >/dev/null 2>&1 || true

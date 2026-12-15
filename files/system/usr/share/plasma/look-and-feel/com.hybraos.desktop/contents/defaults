@@ -27,3 +27,7 @@ name=WhiteSur-dark
 
 [Wallpaper]
 Image=HybraOS
+
+[ksplashrc][KSplash]
+Engine=KSplashQML
+Theme=com.hybraos.desktop

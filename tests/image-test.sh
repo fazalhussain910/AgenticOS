@@ -38,6 +38,9 @@ check "WhiteSur icons"                     test -d /usr/share/icons/WhiteSur-dar
 check "WhiteSur cursors"                   test -d /usr/share/icons/WhiteSur-cursors
 check "Kvantum theme"                      test -d /usr/share/Kvantum/WhiteSur
 check "Inter font installed"               bash -c 'fc-list | grep -qi "Inter"'
+check "login screen wallpaper is Hybra"  grep -q 'wallpapers/HybraOS' /usr/lib/plasmalogin/defaults.conf
+check "lock screen wallpaper is Hybra"   grep -q 'wallpapers/HybraOS' /etc/xdg/kscreenlockerrc
+check "Hybra login splash"               test -f /usr/share/plasma/look-and-feel/com.hybraos.desktop/contents/splash/Splash.qml
 check "boot splash is Hybra"               cmp -s /usr/share/plymouth/themes/spinner/watermark.png /usr/share/hybra/boot-watermark.png
 
 echo "== Friendly app names"

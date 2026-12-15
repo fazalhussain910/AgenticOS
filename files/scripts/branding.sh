@@ -3,7 +3,7 @@
 # ID/ID_LIKE stay as they are so the Bazzite/Fedora tools underneath keep working;
 # everything a person can see says Hybra OS.
 set -oue pipefail
-VER="v0.6"
+VER="v0.7"
 OSR=/usr/lib/os-release
 setkey() { # key value
   if grep -q "^$1=" "$OSR"; then sed -i "s|^$1=.*|$1=\"$2\"|" "$OSR"; else echo "$1=\"$2\"" >> "$OSR"; fi

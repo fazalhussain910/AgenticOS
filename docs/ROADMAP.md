@@ -13,6 +13,7 @@ a great developer setup and a built-in AI agent, all light enough for an 8 GB la
 | v0.5 | Gaming (`hybra game`), .exe → Bottles (`hybra run`), VS Code + Node.js + GitHub CLI, `hybra dev setup` (Claude Code), apps installed on first boot, installer ISO (archive.org + GitHub Releases) |
 | rename | Agentic OS → **Hybra OS**, new Hybrid Helix logo and wallpaper (2026-12-15) |
 | v0.6 | Hybra everywhere (os-release, boot menu name, About, icons, terminal banner, fastfetch logo), Bazzite Portal/announcements off, Steam no longer autostarts, **adaptive modes** (`hybra mode auto`: lite <6 GB, balanced <12 GB, turbo 16 GB+), installer RAM check 3.5 GB with Continue anyway. Target: smooth interface on 4 GB |
+| v0.7 | Hybra wallpaper on the login and lock screens, Hybra login splash (logo on dark), `hybra reset-desktop` (puts back top bar, dock, Launchpad), Prism Launcher (Minecraft Java) on first boot, automatic image tests after every build |
 
 ## Now: testing (needs Fazal)
 - [ ] Boot the ISO in VirtualBox, then on the EliteBook.
