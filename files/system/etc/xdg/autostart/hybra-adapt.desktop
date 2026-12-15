@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Hybra Adapt
+Comment=Picks the best Hybra OS mode for this PC's RAM
+Exec=/usr/bin/hybra adapt
+NoDisplay=true
+X-KDE-autostart-phase=1
+OnlyShowIn=KDE;

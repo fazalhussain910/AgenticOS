@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# hybra — the Hybra OS command (v0.5)
+# hybra — the Hybra OS command (v0.6)
 # Usage: hybra <command> [options]
 
-VERSION="0.5"
+VERSION="0.6"
 cyan=$'\e[38;2;61;214;245m'; bold=$'\e[1m'; dim=$'\e[2m'; red=$'\e[31m'; off=$'\e[0m'
 say()  { echo "${cyan}$*${off}"; }
 fail() { echo "${red}$*${off}" >&2; exit 1; }
@@ -37,9 +37,12 @@ ${bold}Developers${off}
   hybra dev check         Show which dev tools are installed
 
 ${bold}Desktop${off}
-  hybra mode beauty       All effects on (blur, animations)
-  hybra mode balanced     Default: looks good, runs fast
-  hybra mode performance  Effects off, maximum speed (for gaming)
+  hybra mode auto         Default: picks the best mode for this PC's RAM
+  hybra mode lite         For 4 GB PCs: instant, no heavy effects
+  hybra mode balanced     For 8 GB PCs: full look, light effects
+  hybra mode beauty       Every effect on
+  hybra mode turbo        For 16 GB+ PCs: full look, CPU at full speed
+  hybra mode performance  For gaming: effects off, CPU at full speed
   hybra shortcuts         Show the keyboard shortcuts
   hybra fix               Desktop acting weird? Restart it safely
 
@@ -104,27 +107,56 @@ kwin_reload() {
 }
 power() { command -v powerprofilesctl >/dev/null && powerprofilesctl set "$1" 2>/dev/null || true; }
 
-mode() {
+HYBRA_CFG="$HOME/.config/hybra"
+mem_kb() { awk '/^MemTotal/{print $2}' /proc/meminfo; }
+auto_tier() {  # lite under ~6 GB, balanced under ~12 GB, turbo above
+  local m; m=$(mem_kb)
+  if [ "$m" -lt 6000000 ]; then echo lite; elif [ "$m" -lt 12500000 ]; then echo balanced; else echo turbo; fi
+}
+
+apply_mode() {
   case "$1" in
-    beauty)
-      kwin_set Plugins blurEnabled true
-      kwin_set Plugins contrastEnabled true
-      kwin_set Plugins wobblywindowsEnabled true
-      kwin_set Plugins magiclampEnabled true
-      kwin_set Effect-blur BlurStrength 10
-      kwrite_anim 1.0
+    lite)        # 4 GB machines: instant, no heavy effects
+      kwin_set Plugins blurEnabled false
+      kwin_set Plugins contrastEnabled false
+      kwin_set Plugins wobblywindowsEnabled false
+      kwin_set Plugins magiclampEnabled false
+      kwin_set Plugins slidingpopupsEnabled false
+      kwrite_anim 0.35
+      balooctl6 disable >/dev/null 2>&1 || true
       power balanced
       ;;
-    balanced)
+    balanced)    # 8 GB machines: full look, light effects
       kwin_set Plugins blurEnabled true
       kwin_set Plugins contrastEnabled true
       kwin_set Plugins wobblywindowsEnabled false
       kwin_set Plugins magiclampEnabled true
+      kwin_set Plugins slidingpopupsEnabled true
       kwin_set Effect-blur BlurStrength 6
       kwrite_anim 0.7
       power balanced
       ;;
-    performance)
+    beauty)      # every effect on
+      kwin_set Plugins blurEnabled true
+      kwin_set Plugins contrastEnabled true
+      kwin_set Plugins wobblywindowsEnabled true
+      kwin_set Plugins magiclampEnabled true
+      kwin_set Plugins slidingpopupsEnabled true
+      kwin_set Effect-blur BlurStrength 10
+      kwrite_anim 1.0
+      power balanced
+      ;;
+    turbo)       # 16 GB+ machines: full look, snappier animations, CPU at full speed
+      kwin_set Plugins blurEnabled true
+      kwin_set Plugins contrastEnabled true
+      kwin_set Plugins wobblywindowsEnabled false
+      kwin_set Plugins magiclampEnabled true
+      kwin_set Plugins slidingpopupsEnabled true
+      kwin_set Effect-blur BlurStrength 8
+      kwrite_anim 0.6
+      power performance
+      ;;
+    performance) # for gaming: effects off, CPU at full speed
       kwin_set Plugins blurEnabled false
       kwin_set Plugins contrastEnabled false
       kwin_set Plugins wobblywindowsEnabled false
@@ -132,10 +164,35 @@ mode() {
       kwrite_anim 0
       power performance
       ;;
-    *) fail "Use: hybra mode beauty | balanced | performance" ;;
+    *) return 1 ;;
   esac
   kwin_reload
-  say "Mode set to: $1"
+}
+
+mode() {
+  mkdir -p "$HYBRA_CFG"
+  case "$1" in
+    auto|"")
+      rm -f "$HYBRA_CFG/manual"
+      local t; t=$(auto_tier)
+      apply_mode "$t" && echo "$t" > "$HYBRA_CFG/applied"
+      say "Auto mode: this PC has $(( $(mem_kb) / 1024 / 1024 + 1 )) GB RAM, so Hybra uses: $t"
+      ;;
+    lite|balanced|beauty|turbo|performance)
+      apply_mode "$1" && touch "$HYBRA_CFG/manual"
+      say "Mode set to: $1 ${dim}(back to automatic: hybra mode auto)${off}"
+      ;;
+    *) fail "Use: hybra mode auto | lite | balanced | beauty | turbo | performance" ;;
+  esac
+}
+
+# Runs at every login: picks the right mode for this PC's RAM unless the user chose one.
+adapt() {
+  mkdir -p "$HYBRA_CFG"
+  [ -f "$HYBRA_CFG/manual" ] && exit 0
+  local t; t=$(auto_tier)
+  [ "$(cat "$HYBRA_CFG/applied" 2>/dev/null)" = "$t" ] && exit 0
+  apply_mode "$t" && echo "$t" > "$HYBRA_CFG/applied"
 }
 kwrite_anim() { kwriteconfig6 --file kdeglobals --group KDE --key AnimationDurationFactor "$1"; }
 
@@ -207,10 +264,11 @@ case "${1:-help}" in
   remove)  need "$2" remove;  flatpak uninstall "${@:2}" && say "Removed." ;;
   apps)    flatpak list --app --columns=name,application ;;
   mode)    mode "$2" ;;
+  adapt)   adapt ;;
   game)
     mode performance
     if command -v steam >/dev/null; then (steam >/dev/null 2>&1 &) ; say "Opening Steam…"; fi
-    echo "${dim}Back to normal later with: hybra mode balanced${off}"
+    echo "${dim}Back to normal later with: hybra mode auto${off}"
     ;;
   run)
     [ -n "$2" ] || fail "Use: hybra run program.exe"
