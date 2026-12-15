@@ -12,6 +12,7 @@ concurrency:
 jobs:
   build-iso:
     runs-on: ubuntu-latest
+    timeout-minutes: 355
     permissions:
       contents: write
       packages: read
@@ -58,38 +59,18 @@ jobs:
           image-ref: localhost/payload:latest
           iso-dest: ${{ env.ISO_NAME }}
 
-      - name: Upload the whole ISO to the Internet Archive
-        if: env.HAS_IA == 'true'
-        continue-on-error: true
-        env:
-          IA_ACCESS_KEY: ${{ secrets.IA_ACCESS_KEY }}
-          IA_SECRET_KEY: ${{ secrets.IA_SECRET_KEY }}
-        run: |
-          pip install --quiet internetarchive
-          mkdir -p ~/.config/internetarchive
-          printf '[s3]\naccess = %s\nsecret = %s\n' "$IA_ACCESS_KEY" "$IA_SECRET_KEY" > ~/.config/internetarchive/ia.ini
-          chmod 600 ~/.config/internetarchive/ia.ini
-          ISO="${{ steps.build.outputs.iso-dest }}"
-          sudo chmod a+r "$ISO"
-          ITEM="hybra-os-$(date -u +%Y%m%d-%H%M)"
-          ia upload "$ITEM" "$ISO" --remote-name="$ISO_NAME" --retries 20 \
-            --metadata="mediatype:software" \
-            --metadata="title:Hybra OS installer ISO ($(date -u +%Y-%m-%d))" \
-            --metadata="description:Hybra OS by Fazal Hussain. The best of every OS. The problems of none. Source: https://github.com/fazalhussain910/HybraOS" \
-            --metadata="subject:linux;operating system;hybra-os"
-          echo "ISO: https://archive.org/download/$ITEM/$ISO_NAME" | tee -a "$GITHUB_STEP_SUMMARY"
-
       - name: Split for GitHub Releases (each file under 2 GB)
         id: split
         run: |
           mkdir -p upload
           sudo mv "${{ steps.build.outputs.iso-dest }}" "upload/$ISO_NAME"
           sudo chown -R "$(id -u):$(id -g)" upload
+          mkdir -p full
           cd upload
           sha256sum "$ISO_NAME" | tee "$ISO_NAME.sha256"
           ls -lh "$ISO_NAME"
           split -b 1900M -d -a 2 "$ISO_NAME" "$ISO_NAME.part"
-          rm "$ISO_NAME"
+          mv "$ISO_NAME" "../full/$ISO_NAME"
           parts=$(ls "$ISO_NAME".part* | sort | tr '\n' ' ')
           # Windows: join the parts with one double-click
           {
@@ -122,3 +103,24 @@ jobs:
             --title "Hybra OS ISO ($(date -u +%Y-%m-%d))" \
             --notes-file notes.md \
             --prerelease
+
+      - name: Upload the whole ISO to the Internet Archive
+        if: env.HAS_IA == 'true'
+        continue-on-error: true
+        timeout-minutes: 290
+        env:
+          IA_ACCESS_KEY: ${{ secrets.IA_ACCESS_KEY }}
+          IA_SECRET_KEY: ${{ secrets.IA_SECRET_KEY }}
+        run: |
+          pip install --quiet internetarchive
+          mkdir -p ~/.config/internetarchive
+          printf '[s3]\naccess = %s\nsecret = %s\n' "$IA_ACCESS_KEY" "$IA_SECRET_KEY" > ~/.config/internetarchive/ia.ini
+          chmod 600 ~/.config/internetarchive/ia.ini
+          ISO="full/$ISO_NAME"
+          ITEM="hybra-os-$(date -u +%Y%m%d-%H%M)"
+          ia upload "$ITEM" "$ISO" --remote-name="$ISO_NAME" --retries 20 --checksum \
+            --metadata="mediatype:software" \
+            --metadata="title:Hybra OS installer ISO ($(date -u +%Y-%m-%d))" \
+            --metadata="description:Hybra OS by Fazal Hussain. The best of every OS. The problems of none. Source: https://github.com/fazalhussain910/HybraOS" \
+            --metadata="subject:linux;operating system;hybra-os"
+          echo "ISO: https://archive.org/download/$ITEM/$ISO_NAME" | tee -a "$GITHUB_STEP_SUMMARY"
