@@ -24,7 +24,7 @@ mkdir -p /var/lib/rpm-state # Needed for Anaconda Web UI
 dnf install -qy --setopt=install_weak_deps=0 qrencode yad
 
 # Variables
-imageref="$(podman images --format '{{ index .Names 0 }}\n' 'agentic-os*' | head -1)"
+imageref="$(podman images --format '{{ index .Names 0 }}\n' 'hybra-os*' | head -1)"
 imageref="${imageref##*://}"
 imageref="${imageref%%:*}"
 imagetag="$(podman images --format '{{ .Tag }}\n' "$imageref" | head -1)"
@@ -36,7 +36,7 @@ SECUREBOOT_DOC_URL_QR="/usr/share/ublue-os/secure_boot_qr.png"
 # Bazzite anaconda profile
 : ${VARIANT_ID:?}
 
-echo "Agentic OS release $VERSION_ID ($VERSION_CODENAME)" >/etc/system-release
+echo "Hybra OS release $VERSION_ID ($VERSION_CODENAME)" >/etc/system-release
 
 # Secureboot Key Fetch
 mkdir -p /usr/share/ublue-os
@@ -286,7 +286,7 @@ dnf -yq remove steam lutris bazaar waydroid || :
 # Don't check for verified image
 rm -vf /etc/profile.d/verify_motd.sh
 
-# Agentic OS: the live session uses the Agentic OS wallpaper and look that are already in the image.
+# Hybra OS: the live session uses the Hybra OS wallpaper and look that are already in the image.
 
 # Enable on-screen keyboard
 if [[ $imageref == *-deck* ]]; then
@@ -301,7 +301,7 @@ if [[ $imageref == *-deck* ]]; then
     fi
 fi
 
-# Agentic OS: keep our own top bar and dock (from the com.agenticos.desktop look-and-feel).
+# Hybra OS: keep our own top bar and dock (from the com.hybraos.desktop look-and-feel).
 
 # Don't start the fedora-welcome app (gnome only)
 if [[ $desktop_env == gnome ]]; then

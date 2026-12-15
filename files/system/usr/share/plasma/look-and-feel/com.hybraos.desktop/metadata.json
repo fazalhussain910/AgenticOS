@@ -3,12 +3,12 @@
     "KPlugin": {
         "Authors": [ { "Name": "Fazal Hussain" } ],
         "Category": "Global Themes (Plasma 6)",
-        "Description": "Agentic OS default look: WhiteSur dark, top bar and a floating dock",
+        "Description": "Hybra OS default look: WhiteSur dark, top bar and a floating dock",
         "EnabledByDefault": true,
-        "Id": "com.agenticos.desktop",
+        "Id": "com.hybraos.desktop",
         "License": "GPLv3",
-        "Name": "Agentic OS",
-        "Website": "https://github.com/fazalhussain910/AgenticOS"
+        "Name": "Hybra OS",
+        "Website": "https://github.com/fazalhussain910/HybraOS"
     },
     "Keywords": "Desktop;Workspace;Appearance;Look and Feel;",
     "X-KDE-fallbackPackage": "org.kde.breeze.desktop",

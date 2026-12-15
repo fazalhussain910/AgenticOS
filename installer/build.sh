@@ -17,7 +17,7 @@ mkdir -p "$(realpath /root)"
 # so we need to remount it as rw
 mount -o remount,rw /proc/sys
 
-# Agentic OS: BlueBuild images ship without /var/tmp, which flatpak needs
+# Hybra OS: BlueBuild images ship without /var/tmp, which flatpak needs
 mkdir -p /var/tmp && chmod 1777 /var/tmp
 
 # Install flatpaks

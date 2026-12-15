@@ -1,4 +1,4 @@
-# Agentic OS: double-click a Windows program (.exe / .msi) to run it with Bottles.
+# Hybra OS: double-click a Windows program (.exe / .msi) to run it with Bottles.
 [Default Applications]
 application/x-ms-dos-executable=com.usebottles.bottles.desktop
 application/x-msdownload=com.usebottles.bottles.desktop

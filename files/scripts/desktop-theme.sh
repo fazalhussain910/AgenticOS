@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Agentic OS v0.2 — macOS-style look (WhiteSur by vinceliuice, GPLv3).
+# Hybra OS v0.2 — macOS-style look (WhiteSur by vinceliuice, GPLv3).
 # Runs during the image build. Commits are pinned so builds are repeatable.
 set -oue pipefail
 
@@ -21,4 +21,4 @@ fetch WhiteSur-cursors    e190baf618ed95ee217d2fd45589bd309b37672b cursors
 (cd "$WORK/cursors" && ./install.sh)
 
 rm -rf "$WORK"
-echo "Agentic OS desktop theme installed"
+echo "Hybra OS desktop theme installed"

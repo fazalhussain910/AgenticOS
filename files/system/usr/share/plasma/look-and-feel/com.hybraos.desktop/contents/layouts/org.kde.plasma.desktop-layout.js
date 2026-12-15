@@ -1,4 +1,4 @@
-// Agentic OS default desktop: a slim top bar (menu, app menu, tray, clock, search)
+// Hybra OS default desktop: a slim top bar (menu, app menu, tray, clock, search)
 // and a floating, centred dock at the bottom (macOS-style).
 
 // ---------- top bar ----------
@@ -8,7 +8,7 @@ top.height = 2 * Math.floor(gridUnit * 1.6 / 2);
 
 var kickoff = top.addWidget("org.kde.plasma.kickoff");
 kickoff.currentConfigGroup = ["General"];
-kickoff.writeConfig("icon", "/usr/share/pixmaps/agentic-os-logo.svg");
+kickoff.writeConfig("icon", "/usr/share/pixmaps/hybra-os-logo.svg");
 kickoff.currentConfigGroup = ["Shortcuts"];
 kickoff.writeConfig("global", "Alt+F1");
 
@@ -44,5 +44,5 @@ tasks.writeConfig("iconSpacing", 2);
 desktopsForActivity(currentActivity()).forEach(function (d) {
     d.wallpaperPlugin = "org.kde.image";
     d.currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
-    d.writeConfig("Image", "file:///usr/share/wallpapers/AgenticOS/");
+    d.writeConfig("Image", "file:///usr/share/wallpapers/HybraOS/");
 });

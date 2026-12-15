@@ -1,4 +1,4 @@
-# Agentic OS: Windows-style keyboard shortcuts (system defaults; users can still change them).
+# Hybra OS: Windows-style keyboard shortcuts (system defaults; users can still change them).
 # Format for components: active,default,friendly name. Services: one value, several keys split by a tab.
 
 [kwin]

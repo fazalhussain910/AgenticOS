@@ -1,4 +1,4 @@
-# Agentic OS: build the installer ISO from the published image.
+# Hybra OS: build the installer ISO from the published image.
 # Run it by hand: Actions > build-iso > Run workflow.
 # The ISO-building steps are adapted from Bazzite's build_iso.yml (Apache-2.0, ublue-os/bazzite).
 name: build-iso
@@ -16,8 +16,8 @@ jobs:
       contents: write
       packages: read
     env:
-      IMAGE: ghcr.io/fazalhussain910/agentic-os:latest
-      ISO_NAME: agentic-os-live-amd64.iso
+      IMAGE: ghcr.io/fazalhussain910/hybra-os:latest
+      ISO_NAME: hybra-os-live-amd64.iso
       HAS_IA: ${{ secrets.IA_ACCESS_KEY != '' }}
     steps:
       - name: Free disk space
@@ -71,12 +71,12 @@ jobs:
           chmod 600 ~/.config/internetarchive/ia.ini
           ISO="${{ steps.build.outputs.iso-dest }}"
           sudo chmod a+r "$ISO"
-          ITEM="agentic-os-$(date -u +%Y%m%d-%H%M)"
+          ITEM="hybra-os-$(date -u +%Y%m%d-%H%M)"
           ia upload "$ITEM" "$ISO" --remote-name="$ISO_NAME" --retries 20 \
             --metadata="mediatype:software" \
-            --metadata="title:Agentic OS installer ISO ($(date -u +%Y-%m-%d))" \
-            --metadata="description:Agentic OS by Fazal Hussain. The best of every OS. The problems of none. Source: https://github.com/fazalhussain910/AgenticOS" \
-            --metadata="subject:linux;operating system;agentic-os"
+            --metadata="title:Hybra OS installer ISO ($(date -u +%Y-%m-%d))" \
+            --metadata="description:Hybra OS by Fazal Hussain. The best of every OS. The problems of none. Source: https://github.com/fazalhussain910/HybraOS" \
+            --metadata="subject:linux;operating system;hybra-os"
           echo "ISO: https://archive.org/download/$ITEM/$ISO_NAME" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Split for GitHub Releases (each file under 2 GB)
@@ -94,7 +94,7 @@ jobs:
           # Windows: join the parts with one double-click
           {
             echo "@echo off"
-            echo "echo Joining Agentic OS ISO parts..."
+            echo "echo Joining Hybra OS ISO parts..."
             echo "copy /b $(echo $parts | sed 's/ / + /g') $ISO_NAME"
             echo "certutil -hashfile $ISO_NAME SHA256"
             echo "echo Compare the hash above with $ISO_NAME.sha256"
@@ -110,7 +110,7 @@ jobs:
         run: |
           TAG="iso-$(date -u +%Y%m%d-%H%M)"
           {
-            echo "Agentic OS installer ISO, built from \`$IMAGE\`."
+            echo "Hybra OS installer ISO, built from \`$IMAGE\`."
             echo
             echo "1. Download every \`.part\` file, \`join-on-windows.bat\` and the \`.sha256\` file into one folder."
             echo "2. Double-click \`join-on-windows.bat\`. It makes \`$ISO_NAME\` and shows its SHA256 hash."
@@ -119,6 +119,6 @@ jobs:
           } > notes.md
           gh release create "$TAG" upload/* \
             --repo "${{ github.repository }}" \
-            --title "Agentic OS ISO ($(date -u +%Y-%m-%d))" \
+            --title "Hybra OS ISO ($(date -u +%Y-%m-%d))" \
             --notes-file notes.md \
             --prerelease

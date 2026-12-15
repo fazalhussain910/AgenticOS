@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# aos — the Agentic OS command (v0.5)
-# Usage: aos <command> [options]
+# hybra — the Hybra OS command (v0.5)
+# Usage: hybra <command> [options]
 
 VERSION="0.5"
 cyan=$'\e[38;2;61;214;245m'; bold=$'\e[1m'; dim=$'\e[2m'; red=$'\e[31m'; off=$'\e[0m'
@@ -9,47 +9,47 @@ fail() { echo "${red}$*${off}" >&2; exit 1; }
 
 help() {
   cat <<HELP
-${bold}${cyan}aos${off} — Agentic OS command ${dim}v${VERSION}${off}
+${bold}${cyan}hybra${off} — Hybra OS command ${dim}v${VERSION}${off}
 
 ${bold}System${off}
-  aos info              System info, RAM and disk at a glance
-  aos update            Update the whole system (safe, applies on reboot)
-  aos rollback          Go back to the previous version on next reboot
-  aos status            Show which OS version you are running
-  aos clean             Free up space safely
-  aos ram               Show which apps use the most RAM
-  aos boot              Show what slows down startup
-  aos zram zstd|lz4     zstd: fits more in RAM / lz4: lighter on the CPU (after reboot)
-  aos lite on|off       Low-RAM mode: background extras off (default) or back on
+  hybra info              System info, RAM and disk at a glance
+  hybra update            Update the whole system (safe, applies on reboot)
+  hybra rollback          Go back to the previous version on next reboot
+  hybra status            Show which OS version you are running
+  hybra clean             Free up space safely
+  hybra ram               Show which apps use the most RAM
+  hybra boot              Show what slows down startup
+  hybra zram zstd|lz4     zstd: fits more in RAM / lz4: lighter on the CPU (after reboot)
+  hybra lite on|off       Low-RAM mode: background extras off (default) or back on
 
 ${bold}Apps${off} ${dim}(from Flathub)${off}
-  aos search <name>     Find an app
-  aos install <name>    Install an app
-  aos remove <name>     Remove an app
-  aos apps              List installed apps
+  hybra search <name>     Find an app
+  hybra install <name>    Install an app
+  hybra remove <name>     Remove an app
+  hybra apps              List installed apps
 
 ${bold}Gaming & Windows apps${off}
-  aos game              Performance mode on, then open Steam
-  aos run <file.exe>    Run a Windows program (with Bottles)
+  hybra game              Performance mode on, then open Steam
+  hybra run <file.exe>    Run a Windows program (with Bottles)
 
 ${bold}Developers${off}
-  aos dev setup         Install Claude Code and check your dev tools
-  aos dev check         Show which dev tools are installed
+  hybra dev setup         Install Claude Code and check your dev tools
+  hybra dev check         Show which dev tools are installed
 
 ${bold}Desktop${off}
-  aos mode beauty       All effects on (blur, animations)
-  aos mode balanced     Default: looks good, runs fast
-  aos mode performance  Effects off, maximum speed (for gaming)
-  aos shortcuts         Show the keyboard shortcuts
-  aos fix               Desktop acting weird? Restart it safely
+  hybra mode beauty       All effects on (blur, animations)
+  hybra mode balanced     Default: looks good, runs fast
+  hybra mode performance  Effects off, maximum speed (for gaming)
+  hybra shortcuts         Show the keyboard shortcuts
+  hybra fix               Desktop acting weird? Restart it safely
 
-  aos version           Show the aos version
+  hybra version           Show the hybra version
 
-${dim}Coming later: aos ask "..." (the built-in AI agent, Win + C)${off}
+${dim}Coming later: hybra ask "..." (the built-in AI agent, Win + C)${off}
 HELP
 }
 
-need() { [ -n "$1" ] || fail "Please give an app name. Example: aos $2 firefox"; }
+need() { [ -n "$1" ] || fail "Please give an app name. Example: hybra $2 firefox"; }
 
 LITE_APPS="org.kde.kdeconnect.daemon org.kde.discover.notifier"
 lite() {
@@ -68,7 +68,7 @@ lite() {
       balooctl6 enable >/dev/null 2>&1 || true
       say "Lite mode OFF: KDE Connect, update notifier and file search are back. Takes full effect after logout."
       ;;
-    *) fail "Use: aos lite on | off" ;;
+    *) fail "Use: hybra lite on | off" ;;
   esac
 }
 
@@ -132,7 +132,7 @@ mode() {
       kwrite_anim 0
       power performance
       ;;
-    *) fail "Use: aos mode beauty | balanced | performance" ;;
+    *) fail "Use: hybra mode beauty | balanced | performance" ;;
   esac
   kwin_reload
   say "Mode set to: $1"
@@ -141,7 +141,7 @@ kwrite_anim() { kwriteconfig6 --file kdeglobals --group KDE --key AnimationDurat
 
 shortcuts() {
   cat <<KEYS
-${bold}${cyan}Agentic OS shortcuts${off} ${dim}(Win = the Windows/Super key)${off}
+${bold}${cyan}Hybra OS shortcuts${off} ${dim}(Win = the Windows/Super key)${off}
 
   Win                  Open the app menu
   Win + E              Files
@@ -199,7 +199,7 @@ case "${1:-help}" in
         say "zram will use $2 after the next restart."
         ;;
       "") cat /sys/block/zram0/comp_algorithm 2>/dev/null; zramctl 2>/dev/null ;;
-      *) fail "Use: aos zram zstd | aos zram lz4" ;;
+      *) fail "Use: hybra zram zstd | hybra zram lz4" ;;
     esac
     ;;
   search)  need "$2" search;  flatpak search "${@:2}" ;;
@@ -210,10 +210,10 @@ case "${1:-help}" in
   game)
     mode performance
     if command -v steam >/dev/null; then (steam >/dev/null 2>&1 &) ; say "Opening Steam…"; fi
-    echo "${dim}Back to normal later with: aos mode balanced${off}"
+    echo "${dim}Back to normal later with: hybra mode balanced${off}"
     ;;
   run)
-    [ -n "$2" ] || fail "Use: aos run program.exe"
+    [ -n "$2" ] || fail "Use: hybra run program.exe"
     [ -f "$2" ] || fail "File not found: $2"
     have_flatpak com.usebottles.bottles || { echo "Bottles is not installed yet, installing…"; flatpak install -y flathub com.usebottles.bottles || exit 1; }
     bottles "$(realpath "$2")"
@@ -222,7 +222,7 @@ case "${1:-help}" in
     case "$2" in
       setup) dev_setup ;;
       check|"") dev_check ;;
-      *) fail "Use: aos dev setup | aos dev check" ;;
+      *) fail "Use: hybra dev setup | hybra dev check" ;;
     esac
     ;;
   shortcuts|keys) shortcuts ;;
@@ -231,7 +231,7 @@ case "${1:-help}" in
     kbuildsycoca6 >/dev/null 2>&1 || true
     systemctl --user restart plasma-plasmashell.service && say "Desktop restarted."
     ;;
-  version|-v|--version) echo "aos ${VERSION}" ;;
+  version|-v|--version) echo "hybra ${VERSION}" ;;
   help|-h|--help) help ;;
   *) echo "${red}Unknown command: $1${off}"; echo; help; exit 1 ;;
 esac

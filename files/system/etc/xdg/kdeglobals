@@ -1,5 +1,5 @@
 [KDE]
-LookAndFeelPackage=com.agenticos.desktop
+LookAndFeelPackage=com.hybraos.desktop
 widgetStyle=kvantum
 
 [KDE Control Module Restrictions][$i]
