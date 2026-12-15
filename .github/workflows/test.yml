@@ -1,0 +1,27 @@
+# Hybra OS: test the published image after every build (and by hand).
+name: test
+on:
+  workflow_run:
+    workflows: [bluebuild]
+    types: [completed]
+  workflow_dispatch:
+
+jobs:
+  test-image:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@ceedf095f4ec1a097402bc6bd80831f2e1a6fde6 # v2.0.0
+        with:
+          preinstalled-runtimes: true
+      - uses: actions/checkout@v4
+      - name: Check scripts (syntax)
+        run: |
+          for f in files/scripts/*.sh files/system/usr/bin/hybra tests/*.sh; do bash -n "$f" && echo "ok  $f"; done
+      - name: Run tests inside the image
+        run: |
+          podman pull -q ghcr.io/fazalhussain910/hybra-os:latest
+          podman run --rm -v "$PWD/tests:/tests:ro,Z" ghcr.io/fazalhussain910/hybra-os:latest bash /tests/image-test.sh | tee result.txt
+          tail -1 result.txt >> "$GITHUB_STEP_SUMMARY"
+          grep -q ", 0 failed" result.txt

@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Runs INSIDE the built Hybra OS image and checks that our changes are really there.
+# Usage (CI): podman run --rm -v ./tests:/tests:ro IMAGE bash /tests/image-test.sh
+set -u
+pass=0; fail=0
+ok()   { echo "  PASS  $1"; pass=$((pass+1)); }
+bad()  { echo "  FAIL  $1"; fail=$((fail+1)); }
+check() { local name=$1; shift; if "$@" >/dev/null 2>&1; then ok "$name"; else bad "$name"; fi; }
+
+echo "== Identity"
+check "os-release NAME is Hybra OS"        grep -q '^NAME="Hybra OS"' /usr/lib/os-release
+check "os-release PRETTY_NAME has Hybra"   grep -q '^PRETTY_NAME="Hybra OS' /usr/lib/os-release
+check "home URL is Hybra"                  grep -q 'HOME_URL="https://hybraos.vercel.app"' /usr/lib/os-release
+check "system-release says Hybra"          grep -q '^Hybra OS release' /etc/system-release
+check "About page name"                    grep -q '^Name=Hybra OS' /etc/xdg/kcm-about-distrorc
+check "terminal banner is Hybra"           grep -q 'Welcome to Hybra OS' /usr/share/ublue-os/motd/template.md
+
+echo "== hybra command"
+check "hybra is executable"                test -x /usr/bin/hybra
+check "hybra help runs"                    env HOME=/tmp/t /usr/bin/hybra help
+check "hybra shortcuts runs"               env HOME=/tmp/t /usr/bin/hybra shortcuts
+check "hybra version prints"               env HOME=/tmp/t /usr/bin/hybra version
+check "hybra mode auto runs"               env HOME=/tmp/t /usr/bin/hybra mode auto
+check "hybra adapt runs"                   env HOME=/tmp/t2 /usr/bin/hybra adapt
+check "unknown command fails"              bash -c '! env HOME=/tmp/t /usr/bin/hybra no-such-command'
+for c in reset-desktop welcome ask; do
+  if grep -q "^  $c)" /usr/bin/hybra; then check "hybra $c exists" true; fi
+done
+
+echo "== Look"
+check "Hybra look-and-feel"                test -f /usr/share/plasma/look-and-feel/com.hybraos.desktop/metadata.json
+check "default look-and-feel is Hybra"     grep -q 'LookAndFeelPackage=com.hybraos.desktop' /etc/xdg/kdeglobals
+check "Hybra wallpaper 4K"                 test -f /usr/share/wallpapers/HybraOS/contents/images/3840x2160.jpg
+check "logo png"                           test -f /usr/share/pixmaps/hybra-os-logo.png
+check "logo icon 256"                      test -f /usr/share/icons/hicolor/256x256/apps/hybra-os-logo.png
+check "WhiteSur Plasma theme"              test -d /usr/share/plasma/desktoptheme/WhiteSur-dark
+check "WhiteSur icons"                     test -d /usr/share/icons/WhiteSur-dark
+check "WhiteSur cursors"                   test -d /usr/share/icons/WhiteSur-cursors
+check "Kvantum theme"                      test -d /usr/share/Kvantum/WhiteSur
+check "Inter font installed"               bash -c 'fc-list | grep -qi "Inter"'
+check "boot splash is Hybra"               cmp -s /usr/share/plymouth/themes/spinner/watermark.png /usr/share/hybra/boot-watermark.png
+
+echo "== Friendly app names"
+check "Files"                              grep -q '^Name=Files' /usr/share/applications/org.kde.dolphin.desktop
+check "Terminal"                           grep -q '^Name=Terminal' /usr/share/applications/org.kde.konsole.desktop
+check "Settings"                           grep -q '^Name=Settings' /usr/share/applications/systemsettings.desktop
+
+echo "== Windows shortcuts and .exe"
+check "shortcuts file"                     grep -q 'Meta+E' /etc/xdg/kglobalshortcutsrc
+check ".exe opens with Bottles"            grep -q 'x-ms-dos-executable=com.usebottles.bottles.desktop' /etc/xdg/mimeapps.list
+
+echo "== Light at login"
+check "adaptive mode autostart"            test -f /etc/xdg/autostart/hybra-adapt.desktop
+check "file indexer off"                   grep -q 'Indexing-Enabled=false' /etc/xdg/baloofilerc
+check "Bazzite Portal not autostarted"     test ! -e /etc/skel/.config/autostart/bazzite-portal.desktop
+check "Steam not autostarted"              bash -c '! ls /etc/skel/.config/autostart/steam*.desktop'
+check "zram config"                        grep -q 'zram-size = min(ram, 16384)' /etc/systemd/zram-generator.conf
+
+echo "== Developer tools"
+for p in kvantum nodejs gh code rsms-inter-fonts; do check "package $p" rpm -q "$p"; done
+
+echo
+echo "Result: $pass passed, $fail failed"
+[ "$fail" -eq 0 ]
