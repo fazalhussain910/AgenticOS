@@ -24,6 +24,9 @@ a great developer setup and a built-in AI agent, all light enough for an 8 GB la
 - [ ] Measure idle RAM (`hybra info`) in lite / balanced mode; only then write numbers on the website.
 - [ ] Each fix ships as an update (`hybra update`), no reinstall needed.
 
+## After v1.0
+- v1.0.1: Mac-style desktop widgets (big clock with date + music player) on the Mac layout, like macOS Sonoma.
+
 ## Later (after v1.0)
 - Mac-style dock magnification ("wave") needs a custom Plasma widget.
 - Remaining installer screens that still say Bazzite.

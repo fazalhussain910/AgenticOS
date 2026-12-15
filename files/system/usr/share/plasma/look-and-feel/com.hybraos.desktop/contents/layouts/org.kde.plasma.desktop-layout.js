@@ -41,6 +41,18 @@ tasks.writeConfig("launchers", [
 ]);
 tasks.writeConfig("iconSpacing", 2);
 
+// ---------- macOS-style desktop widgets (top-left): big clock + music player ----------
+var desks = desktopsForActivity(currentActivity());
+if (desks.length > 0) {
+    var home = desks[0];
+    var g = gridUnit;
+    var clock = home.addWidget("org.kde.plasma.digitalclock", 2 * g, 3 * g, 11 * g, 6 * g);
+    clock.currentConfigGroup = ["Appearance"];
+    clock.writeConfig("showDate", true);
+    clock.writeConfig("dateFormat", "longDate");
+    home.addWidget("org.kde.plasma.mediacontroller", 2 * g, 10 * g, 18 * g, 7 * g);
+}
+
 // ---------- wallpaper on every desktop ----------
 desktopsForActivity(currentActivity()).forEach(function (d) {
     d.wallpaperPlugin = "org.kde.image";
