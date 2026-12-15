@@ -17,7 +17,13 @@ top.addWidget("org.kde.plasma.appmenu");
 top.addWidget("org.kde.plasma.panelspacer");
 top.addWidget("org.kde.plasma.systemtray");
 top.addWidget("org.kde.plasma.marginsseparator");
-top.addWidget("org.kde.plasma.digitalclock");
+// clock like "Tue 15 Dec 9:52 PM"
+var topClock = top.addWidget("org.kde.plasma.digitalclock");
+topClock.currentConfigGroup = ["Appearance"];
+topClock.writeConfig("showDate", true);
+topClock.writeConfig("dateDisplayFormat", 1);          // beside the time
+topClock.writeConfig("dateFormat", "custom");
+topClock.writeConfig("customDateFormat", "ddd d MMM");
 top.addWidget("org.kde.milou");
 
 // ---------- floating dock ----------
@@ -27,7 +33,7 @@ dock.lengthMode = "fit";
 dock.alignment = "center";
 dock.hiding = "dodgewindows";
 dock.floating = true;
-dock.height = 2 * Math.floor(gridUnit * 4 / 2);
+dock.height = 2 * Math.floor(gridUnit * 5 / 2);   // big, friendly icons
 
 var tasks = dock.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
@@ -37,9 +43,15 @@ tasks.writeConfig("launchers", [
     "applications:org.kde.konsole.desktop",
     "applications:steam.desktop",
     "applications:io.github.kolunmi.Bazaar.desktop",
-    "applications:systemsettings.desktop"
+    "applications:systemsettings.desktop",
+    "applications:code.desktop"
 ]);
 tasks.writeConfig("iconSpacing", 2);
+
+// Launchpad button at the end of the dock (the Hybra logo), like the top-left one
+var pad = dock.addWidget("org.kde.plasma.kickerdash");
+pad.currentConfigGroup = ["General"];
+pad.writeConfig("icon", "/usr/share/pixmaps/hybra-os-logo.png");
 
 // ---------- macOS-style desktop widgets (top-left) ----------
 // Row 1: clock + weather tiles; row 2: wide music player (like macOS Sonoma widgets).
@@ -49,7 +61,10 @@ if (desks.length > 0) {
     var g = gridUnit, x = 2 * g, y = 3 * g, t = 8 * g, gap = g;
     var clock = home.addWidget("org.kde.plasma.digitalclock", x, y, t, t);
     clock.currentConfigGroup = ["Appearance"];
-    clock.writeConfig("showDate", false);
+    clock.writeConfig("showDate", true);
+    clock.writeConfig("dateDisplayFormat", 2);         // date under the time: "Tue, 15 Dec"
+    clock.writeConfig("dateFormat", "custom");
+    clock.writeConfig("customDateFormat", "ddd, d MMM");
     home.addWidget("org.kde.plasma.weather", x + t + gap, y, t, t);
     home.addWidget("org.kde.plasma.mediacontroller", x, y + t + gap, 2 * t + gap, t);
 }
