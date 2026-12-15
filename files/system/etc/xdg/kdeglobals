@@ -1,6 +1,7 @@
 [KDE]
 LookAndFeelPackage=com.hybraos.desktop
 widgetStyle=kvantum
+AnimationDurationFactor=0.7
 
 [KDE Control Module Restrictions][$i]
 kcm_updates=false
@@ -8,13 +9,16 @@ kcm_updates=false
 [General]
 ColorScheme=WhiteSurDark
 fixed=Fira Code,10,-1,5,50,0,0,0,0,0
-font=Noto Sans,10,-1,5,50,0,0,0,0,0
-menuFont=Noto Sans,10,-1,5,50,0,0,0,0,0
-smallestReadableFont=Noto Sans,8,-1,5,50,0,0,0,0,0
-toolBarFont=Noto Sans,9,-1,5,50,0,0,0,0,0
+font=Inter,10,-1,5,400,0,0,0,0,0
+menuFont=Inter,10,-1,5,400,0,0,0,0,0
+smallestReadableFont=Inter,8,-1,5,400,0,0,0,0,0
+toolBarFont=Inter,9,-1,5,400,0,0,0,0,0
 
 [Icons]
 Theme=WhiteSur-dark
 
 [Desktop Entry]
 DefaultProfile=Vapor.profile
+
+[WM]
+activeFont=Inter,10,-1,5,600,0,0,0,0,0

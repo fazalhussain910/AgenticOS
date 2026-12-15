@@ -16,6 +16,7 @@ modules:
         - nodejs
         - npm
         - gh
+        - rsms-inter-fonts
   - type: files
     files:
       - source: system
@@ -26,6 +27,7 @@ modules:
       - performance.sh
       - dev-tools.sh
       - branding.sh
+      - polish.sh
   # v0.5: apps download by themselves on first boot with internet (keeps the ISO small)
   - type: default-flatpaks
     configurations:
