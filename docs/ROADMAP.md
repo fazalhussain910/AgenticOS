@@ -31,3 +31,6 @@ a great developer setup and a built-in AI agent, all light enough for an 8 GB la
 - Mac-style dock magnification ("wave") needs a custom Plasma widget.
 - Remaining installer screens that still say Bazzite.
 - Hybra sounds and icon accents.
+
+## Third-party software inside Hybra OS
+- Wave dock: [Crystal Dock](https://github.com/dangvd/crystal-dock) by Viet Dang, GPL-3.0, built from source at a pinned commit.

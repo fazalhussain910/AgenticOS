@@ -27,6 +27,11 @@ check "unknown command fails"              bash -c '! env HOME=/tmp/t /usr/bin/h
 check "hybra layout saves choice"         bash -c 'env HOME=/tmp/t3 /usr/bin/hybra layout windows --yes && grep -qx windows /tmp/t3/.config/hybra/layout'
 check "hybra layout rejects bad name"      bash -c '! env HOME=/tmp/t3 /usr/bin/hybra layout bad --yes'
 check "Mac layout has desktop widgets"    grep -q 'org.kde.plasma.mediacontroller' /usr/share/plasma/look-and-feel/com.hybraos.desktop/contents/layouts/org.kde.plasma.desktop-layout.js
+check "wave dock built"                   test -x /usr/bin/crystal-dock
+check "wave dock libraries ok"            bash -c '! ldd /usr/bin/crystal-dock | grep -q "not found"'
+check "wave dock preset"                  grep -q 'maximumIconSize=80' /etc/xdg/crystal-dock/KDE/appearance.conf
+check "wave dock autostart"               test -x /usr/libexec/hybra/dock
+check "Launchpad launcher"                test -f /usr/share/applications/hybra-launchpad.desktop
 check "Windows layout package"             test -f /usr/share/plasma/look-and-feel/com.hybraos.windows/contents/layouts/org.kde.plasma.desktop-layout.js
 check "Welcome app installed"              test -x /usr/bin/hybra-welcome
 check "Welcome runs on first login"        grep -q 'hybra-welcome --first-run' /etc/xdg/autostart/hybra-welcome.desktop

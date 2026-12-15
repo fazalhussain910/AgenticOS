@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Starts the wave dock (Crystal Dock) for the Mac layout only.
+layout=$(cat "$HOME/.config/hybra/layout" 2>/dev/null || echo mac)
+[ "$layout" = mac ] || exit 0
+command -v crystal-dock >/dev/null || exit 0
+pgrep -u "$USER" -x crystal-dock >/dev/null && exit 0
+exec crystal-dock

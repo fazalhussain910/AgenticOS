@@ -29,6 +29,7 @@ modules:
       - dev-tools.sh
       - branding.sh
       - polish.sh
+      - dock.sh
   # v0.5: apps download by themselves on first boot with internet (keeps the ISO small)
   - type: default-flatpaks
     configurations:

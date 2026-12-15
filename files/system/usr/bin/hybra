@@ -76,6 +76,7 @@ set_layout() {
   plasma-apply-lookandfeel --apply "$pkg" --resetLayout >/dev/null 2>&1 \
     || lookandfeeltool -a "$pkg" --resetLayout >/dev/null 2>&1 \
     || fail "Could not change the layout. Try: hybra fix"
+  if [ "$1" = mac ]; then (setsid /usr/libexec/hybra/dock >/dev/null 2>&1 &); else pkill -u "$USER" -x crystal-dock 2>/dev/null; fi
   say "Done: $1 layout."
 }
 

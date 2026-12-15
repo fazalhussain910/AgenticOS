@@ -27,31 +27,35 @@ topClock.writeConfig("customDateFormat", "ddd d MMM");
 top.addWidget("org.kde.milou");
 
 // ---------- floating dock ----------
-var dock = new Panel;
-dock.location = "bottom";
-dock.lengthMode = "fit";
-dock.alignment = "center";
-dock.hiding = "dodgewindows";
-dock.floating = true;
-dock.height = 2 * Math.floor(gridUnit * 5 / 2);   // big, friendly icons
+// The wave dock (Crystal Dock) is started by /usr/libexec/hybra/dock. If it is missing,
+// fall back to a normal Plasma dock so there is always a dock.
+if (!applicationExists("crystal-dock")) {
+    var dock = new Panel;
+    dock.location = "bottom";
+    dock.lengthMode = "fit";
+    dock.alignment = "center";
+    dock.hiding = "dodgewindows";
+    dock.floating = true;
+    dock.height = 2 * Math.floor(gridUnit * 5 / 2);   // big, friendly icons
 
-var tasks = dock.addWidget("org.kde.plasma.icontasks");
-tasks.currentConfigGroup = ["General"];
-tasks.writeConfig("launchers", [
-    "preferred://filemanager",
-    "preferred://browser",
-    "applications:org.kde.konsole.desktop",
-    "applications:steam.desktop",
-    "applications:io.github.kolunmi.Bazaar.desktop",
-    "applications:systemsettings.desktop",
-    "applications:code.desktop"
-]);
-tasks.writeConfig("iconSpacing", 2);
+    var tasks = dock.addWidget("org.kde.plasma.icontasks");
+    tasks.currentConfigGroup = ["General"];
+    tasks.writeConfig("launchers", [
+        "preferred://filemanager",
+        "preferred://browser",
+        "applications:org.kde.konsole.desktop",
+        "applications:steam.desktop",
+        "applications:io.github.kolunmi.Bazaar.desktop",
+        "applications:systemsettings.desktop",
+        "applications:code.desktop"
+    ]);
+    tasks.writeConfig("iconSpacing", 2);
 
-// Launchpad button at the end of the dock (the Hybra logo), like the top-left one
-var pad = dock.addWidget("org.kde.plasma.kickerdash");
-pad.currentConfigGroup = ["General"];
-pad.writeConfig("icon", "/usr/share/pixmaps/hybra-os-logo.png");
+    // Launchpad button at the end of the dock (the Hybra logo), like the top-left one
+    var pad = dock.addWidget("org.kde.plasma.kickerdash");
+    pad.currentConfigGroup = ["General"];
+    pad.writeConfig("icon", "/usr/share/pixmaps/hybra-os-logo.png");
+}
 
 // ---------- macOS-style desktop widgets (top-left) ----------
 // Row 1: clock + weather tiles; row 2: wide music player (like macOS Sonoma widgets).
