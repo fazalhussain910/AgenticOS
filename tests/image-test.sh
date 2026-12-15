@@ -20,6 +20,7 @@ check "hybra is executable"                test -x /usr/bin/hybra
 check "hybra help runs"                    env HOME=/tmp/t /usr/bin/hybra help
 check "hybra shortcuts runs"               env HOME=/tmp/t /usr/bin/hybra shortcuts
 check "hybra version prints"               env HOME=/tmp/t /usr/bin/hybra version
+check "version is 1.0"                    bash -c "/usr/bin/hybra version | grep -q 1.0"
 check "hybra mode auto runs"               env HOME=/tmp/t /usr/bin/hybra mode auto
 check "hybra adapt runs"                   env HOME=/tmp/t2 /usr/bin/hybra adapt
 check "unknown command fails"              bash -c '! env HOME=/tmp/t /usr/bin/hybra no-such-command'

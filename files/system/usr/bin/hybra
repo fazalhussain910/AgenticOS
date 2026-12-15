@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# hybra — the Hybra OS command (v0.9)
+# hybra — the Hybra OS command (v1.0)
 # Usage: hybra <command> [options]
 
-VERSION="0.9"
+VERSION="1.0"
 cyan=$'\e[38;2;61;214;245m'; bold=$'\e[1m'; dim=$'\e[2m'; red=$'\e[31m'; off=$'\e[0m'
 say()  { echo "${cyan}$*${off}"; }
 fail() { echo "${red}$*${off}" >&2; exit 1; }

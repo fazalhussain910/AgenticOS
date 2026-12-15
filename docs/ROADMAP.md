@@ -16,18 +16,15 @@ a great developer setup and a built-in AI agent, all light enough for an 8 GB la
 | v0.7 | Hybra wallpaper on the login and lock screens, Hybra login splash (logo on dark), `hybra reset-desktop` (puts back top bar, dock, Launchpad), Prism Launcher (Minecraft Java) on first boot, automatic image tests after every build |
 | v0.8 | **Hybra Welcome** on first login (layout Mac/Windows, speed mode, extra apps, assistant setup; reopen from the app menu or `hybra welcome`), Windows-style layout (`hybra layout windows`) |
 | v0.9 | **Hybra Assistant**: `hybra ask "…"` in the terminal and a Win + C popup. Uses the user's own Anthropic API key (saved only on the PC, `hybra ask --setup`). Suggests `hybra` commands and runs them only after a yes; raw shell commands are never run |
+| v1.0 | All planned features in one build: version 1.0 everywhere, user guide (`docs/GUIDE.md`), 60+ automatic checks pass on every build. **Release candidate**: still needs testing on real hardware before it is called stable |
 
-## Now: testing (needs Fazal)
-- [ ] Boot the ISO in VirtualBox, then on the EliteBook.
-- [ ] Check: wallpaper, top bar, dock, `hybra help`, shortcuts, `.exe` double-click, first-boot apps.
-- [ ] Measure idle RAM and compare zstd vs lz4 while gaming (pick the default).
-- [ ] Note every bug with a screenshot → fix → new image.
+## Now: real-hardware testing of v1.0 (needs Fazal)
+- [ ] Install once (Live USB or dual boot) on the EliteBook.
+- [ ] Record a short video of anything wrong (look, speed, apps, games, Welcome, Win + C) and send it.
+- [ ] Measure idle RAM (`hybra info`) in lite / balanced mode; only then write numbers on the website.
+- [ ] Each fix ships as an update (`hybra update`), no reinstall needed.
 
-## Next
-| Version | Plan |
-|---|---|
-| v0.6 | **Hybra Assistant** (Win+C): a Claude-powered agent panel that can answer, open apps, change settings and run `hybra` commands with confirmation. `hybra ask "…"` in the terminal. |
-| v0.7 | Welcome app on first boot: pick look (Mac / Windows layout), pick mode, sign in to Claude, install extra apps |
-| v0.8 | Polish: Hybra icon theme accents, boot splash (Plymouth) with the logo, login screen theme, sounds |
-| v0.9 | Website (3D, Night & Day design) + public beta |
-| v1.0 | Stable release, tested on several laptops |
+## Later (after v1.0)
+- Mac-style dock magnification ("wave") needs a custom Plasma widget.
+- Remaining installer screens that still say Bazzite.
+- Hybra sounds and icon accents.
