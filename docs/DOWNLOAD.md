@@ -5,7 +5,9 @@ Latest ISO: **Hybra OS v0.5**, built 2026-12-15, 64-bit (x86_64), ~6.9 GB.
 | What | Link |
 |---|---|
 | GitHub (4 parts + join script) | https://github.com/fazalhussain910/HybraOS/releases/tag/iso-20261215-0655 |
-| Direct single ISO (archive.org) | *uploading, link added here when done* |
+| Direct single ISO (archive.org) | https://archive.org/download/hybra-os-20261215-0700/hybra-os-live-amd64.iso |
+| Torrent (archive.org) | https://archive.org/download/hybra-os-20261215-0700/hybra-os-20261215-0700_archive.torrent |
+| archive.org page | https://archive.org/details/hybra-os-20261215-0700 |
 
 SHA256 of `hybra-os-live-amd64.iso`:
 ```
