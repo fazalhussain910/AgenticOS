@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# Hybra Welcome: a short first-login setup (layout, mode, extra apps, AI assistant).
+# Runs once on first login (--first-run); can be opened again any time from the app menu.
+CFG="$HOME/.config/hybra"; mkdir -p "$CFG"
+TITLE="Welcome to Hybra OS"
+ICON=/usr/share/pixmaps/hybra-os-logo.png
+
+if [ "$1" = "--first-run" ] && [ -e "$CFG/welcome-done" ]; then exit 0; fi
+command -v kdialog >/dev/null || { echo "kdialog is missing"; exit 1; }
+done_mark() { date +%F > "$CFG/welcome-done"; }
+k() { kdialog --title "$TITLE" --icon "$ICON" "$@"; }
+in_terminal() { konsole --hold -e bash -c "$1; echo; echo 'Done. You can close this window.'" & }
+
+k --yesno "Hello! Hybra OS is ready.
+
+Let's set up 4 small things (about 1 minute):
+  1. Desktop layout
+  2. Speed mode
+  3. Extra apps
+  4. Hybra Assistant (AI)
+
+You can open this again any time: app menu → Hybra Welcome." \
+  --yes-label "Start" --no-label "Skip for now" || { done_mark; exit 0; }
+
+# 1. Layout
+layout=$(k --radiolist "Which desktop layout do you like?" \
+  mac "Mac style: top bar + floating dock (default)" on \
+  windows "Windows style: taskbar at the bottom" off) || layout=""
+[ -n "$layout" ] && hybra layout "$layout" --yes >/dev/null 2>&1
+
+# 2. Mode
+mode=$(k --radiolist "Speed mode (you can change it later with: hybra mode)" \
+  auto "Auto: best for this PC's RAM (recommended)" on \
+  lite "Lite: for 4 GB PCs, instant, no heavy effects" off \
+  balanced "Balanced: full look, light effects" off \
+  beauty "Beauty: every effect on" off \
+  turbo "Turbo: for 16 GB+ PCs" off) || mode=""
+[ -n "$mode" ] && hybra mode "$mode" >/dev/null 2>&1
+
+# 3. Extra apps (from Flathub)
+apps=$(k --separate-output --checklist "Install extra apps? (they download in a terminal window)" \
+  com.discordapp.Discord "Discord" off \
+  com.obsproject.Studio "OBS Studio (recording / streaming)" off \
+  com.spotify.Client "Spotify" off \
+  org.videolan.VLC "VLC" off \
+  org.libreoffice.LibreOffice "LibreOffice (Word / Excel files)" off \
+  org.gimp.GIMP "GIMP (photo editing)" off \
+  dev "Developer tools + Claude Code" off) || apps=""
+flat=""; dev=0
+for a in $apps; do [ "$a" = dev ] && dev=1 || flat="$flat $a"; done
+cmd=""
+[ -n "$flat" ] && cmd="flatpak install -y flathub$flat"
+[ $dev = 1 ] && cmd="${cmd:+$cmd; }hybra dev setup"
+[ -n "$cmd" ] && in_terminal "$cmd"
+
+# 4. Assistant
+if k --yesno "Hybra Assistant is a built-in AI helper (Win + C, or 'hybra ask' in the terminal).
+It uses your own Anthropic API key, stored only on this PC.
+
+Set it up now?" --yes-label "Set up" --no-label "Later"; then
+  hybra ask --setup-gui
+fi
+
+done_mark
+k --msgbox "All set. Enjoy Hybra OS!
+
+Handy: Win key = apps, Win + C = Assistant, 'hybra help' in the terminal."

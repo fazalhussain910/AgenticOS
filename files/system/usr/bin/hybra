@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# hybra — the Hybra OS command (v0.7)
+# hybra — the Hybra OS command (v0.8)
 # Usage: hybra <command> [options]
 
-VERSION="0.7"
+VERSION="0.8"
 cyan=$'\e[38;2;61;214;245m'; bold=$'\e[1m'; dim=$'\e[2m'; red=$'\e[31m'; off=$'\e[0m'
 say()  { echo "${cyan}$*${off}"; }
 fail() { echo "${red}$*${off}" >&2; exit 1; }
@@ -45,12 +45,36 @@ ${bold}Desktop${off}
   hybra mode performance  For gaming: effects off, CPU at full speed
   hybra shortcuts         Show the keyboard shortcuts
   hybra fix               Desktop acting weird? Restart it safely
-  hybra reset-desktop     Put back the Hybra top bar, dock and Launchpad
+  hybra layout mac        Mac style: top bar + floating dock (default)
+  hybra layout windows    Windows style: taskbar at the bottom
+  hybra reset-desktop     Put your layout back if panels got messed up
+  hybra welcome           Open the Welcome setup again
 
   hybra version           Show the hybra version
 
 ${dim}Coming later: hybra ask "..." (the built-in AI agent, Win + C)${off}
 HELP
+}
+
+# Apply the Mac (top bar + dock) or Windows (bottom taskbar) desktop layout.
+set_layout() {
+  local pkg
+  case "$1" in
+    mac)     pkg=com.hybraos.desktop ;;
+    windows) pkg=com.hybraos.windows ;;
+    *) fail "Use: hybra layout mac   or   hybra layout windows" ;;
+  esac
+  if [ "$2" != "--yes" ]; then
+    echo "This sets the $1 layout (top bar, dock or taskbar are rebuilt; your own panel widgets are removed)."
+    read -r -p "Continue? [y/N] " a
+    [[ "$a" =~ ^[Yy] ]] || { echo "Nothing changed."; exit 0; }
+  fi
+  mkdir -p "$HOME/.config/hybra"; echo "$1" > "$HOME/.config/hybra/layout"
+  [ -n "$DISPLAY$WAYLAND_DISPLAY" ] || { say "Saved: $1 layout (applies when you are on the desktop: hybra reset-desktop)."; return 0; }
+  plasma-apply-lookandfeel --apply "$pkg" --resetLayout >/dev/null 2>&1 \
+    || lookandfeeltool -a "$pkg" --resetLayout >/dev/null 2>&1 \
+    || fail "Could not change the layout. Try: hybra fix"
+  say "Done: $1 layout."
 }
 
 need() { [ -n "$1" ] || fail "Please give an app name. Example: hybra $2 firefox"; }
@@ -285,15 +309,11 @@ case "${1:-help}" in
     esac
     ;;
   shortcuts|keys) shortcuts ;;
+  layout)  set_layout "$2" "$3" ;;
   reset-desktop)
-    echo "This puts back the Hybra top bar, dock and Launchpad (your own widgets on the panels are removed)."
-    read -r -p "Continue? [y/N] " a
-    [[ "$a" =~ ^[Yy] ]] || { echo "Nothing changed."; exit 0; }
-    plasma-apply-lookandfeel --apply com.hybraos.desktop --resetLayout >/dev/null 2>&1 \
-      || lookandfeeltool -a com.hybraos.desktop --resetLayout >/dev/null 2>&1 \
-      || fail "Could not reset the desktop. Try: hybra fix"
-    say "Hybra desktop restored."
-    ;;
+    l=$(cat "$HOME/.config/hybra/layout" 2>/dev/null || echo mac)
+    set_layout "$l" "$2" ;;
+  welcome) exec /usr/bin/hybra-welcome ;;
   fix)
     echo "Restarting the desktop (your apps stay open)…"
     kbuildsycoca6 >/dev/null 2>&1 || true

@@ -17,6 +17,7 @@ modules:
         - npm
         - gh
         - rsms-inter-fonts
+        - kdialog
   - type: files
     files:
       - source: system

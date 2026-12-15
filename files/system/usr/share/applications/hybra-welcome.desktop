@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Hybra Welcome
+Comment=Set up layout, speed mode, extra apps and the AI assistant
+Exec=/usr/bin/hybra-welcome
+Icon=hybra-os-logo
+Categories=System;Settings;

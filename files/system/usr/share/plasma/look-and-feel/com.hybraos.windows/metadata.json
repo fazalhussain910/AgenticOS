@@ -1,0 +1,21 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Fazal Hussain"
+            }
+        ],
+        "Category": "Global Themes (Plasma 6)",
+        "Description": "Hybra OS look with a Windows-style taskbar at the bottom",
+        "EnabledByDefault": true,
+        "Id": "com.hybraos.windows",
+        "License": "GPLv3",
+        "Name": "Hybra OS (Windows layout)",
+        "Website": "https://github.com/fazalhussain910/HybraOS"
+    },
+    "Keywords": "Desktop;Workspace;Appearance;Look and Feel;",
+    "X-KDE-fallbackPackage": "org.kde.breeze.desktop",
+    "X-Plasma-APIVersion": "2",
+    "X-Plasma-MainScript": "defaults"
+}

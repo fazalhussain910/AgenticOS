@@ -23,6 +23,14 @@ check "hybra version prints"               env HOME=/tmp/t /usr/bin/hybra versio
 check "hybra mode auto runs"               env HOME=/tmp/t /usr/bin/hybra mode auto
 check "hybra adapt runs"                   env HOME=/tmp/t2 /usr/bin/hybra adapt
 check "unknown command fails"              bash -c '! env HOME=/tmp/t /usr/bin/hybra no-such-command'
+check "hybra layout saves choice"         bash -c 'env HOME=/tmp/t3 /usr/bin/hybra layout windows --yes && grep -qx windows /tmp/t3/.config/hybra/layout'
+check "hybra layout rejects bad name"      bash -c '! env HOME=/tmp/t3 /usr/bin/hybra layout bad --yes'
+check "Windows layout package"             test -f /usr/share/plasma/look-and-feel/com.hybraos.windows/contents/layouts/org.kde.plasma.desktop-layout.js
+check "Welcome app installed"              test -x /usr/bin/hybra-welcome
+check "Welcome runs on first login"        grep -q 'hybra-welcome --first-run' /etc/xdg/autostart/hybra-welcome.desktop
+check "Welcome in app menu"                test -f /usr/share/applications/hybra-welcome.desktop
+check "kdialog installed"                  command -v kdialog
+check "Welcome skips when done"            bash -c 'mkdir -p /tmp/t4/.config/hybra && touch /tmp/t4/.config/hybra/welcome-done && env HOME=/tmp/t4 /usr/bin/hybra-welcome --first-run'
 for c in reset-desktop welcome ask; do
   if grep -q "^  $c)" /usr/bin/hybra; then check "hybra $c exists" true; fi
 done
