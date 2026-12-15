@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# hybra — the Hybra OS command (v0.8)
+# hybra — the Hybra OS command (v0.9)
 # Usage: hybra <command> [options]
 
-VERSION="0.8"
+VERSION="0.9"
 cyan=$'\e[38;2;61;214;245m'; bold=$'\e[1m'; dim=$'\e[2m'; red=$'\e[31m'; off=$'\e[0m'
 say()  { echo "${cyan}$*${off}"; }
 fail() { echo "${red}$*${off}" >&2; exit 1; }
@@ -52,7 +52,9 @@ ${bold}Desktop${off}
 
   hybra version           Show the hybra version
 
-${dim}Coming later: hybra ask "..." (the built-in AI agent, Win + C)${off}
+${bold}Hybra Assistant${off} ${dim}(AI, uses your own Anthropic API key)${off}
+  hybra ask "question"    Ask anything; it can suggest hybra commands (runs only if you say yes)
+  hybra ask --setup       Save your API key on this PC   ${dim}(Win + C opens the popup)${off}
 HELP
 }
 
@@ -230,6 +232,7 @@ ${bold}${cyan}Hybra OS shortcuts${off} ${dim}(Win = the Windows/Super key)${off}
   Win + D              Show desktop
   Win + L              Lock screen
   Win + I              Settings
+  Win + C              Hybra Assistant (AI)
   Win + R              Run / search anything
   Win + Tab            See all windows
   Win + Up / Down      Maximize / minimize window
@@ -314,6 +317,7 @@ case "${1:-help}" in
     l=$(cat "$HOME/.config/hybra/layout" 2>/dev/null || echo mac)
     set_layout "$l" "$2" ;;
   welcome) exec /usr/bin/hybra-welcome ;;
+  ask)     exec python3 /usr/libexec/hybra/assistant.py "${@:2}" ;;
   fix)
     echo "Restarting the desktop (your apps stay open)…"
     kbuildsycoca6 >/dev/null 2>&1 || true

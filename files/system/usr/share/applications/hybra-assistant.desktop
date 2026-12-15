@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Hybra Assistant
+Comment=Ask the built-in AI helper (Win + C)
+Exec=/usr/bin/hybra ask --gui
+Icon=hybra-os-logo
+Categories=System;Utility;

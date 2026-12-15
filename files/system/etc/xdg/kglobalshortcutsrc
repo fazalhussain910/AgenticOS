@@ -34,3 +34,6 @@ _launch=Ctrl+Shift+Esc	Ctrl+Esc
 [services][org.kde.spectacle.desktop]
 RectangularRegionScreenShot=Meta+Shift+S	Meta+Shift+Print
 FullScreenScreenShot=Print
+
+[services][hybra-assistant.desktop]
+_launch=Meta+C

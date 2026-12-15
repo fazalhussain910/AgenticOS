@@ -31,6 +31,11 @@ check "Welcome runs on first login"        grep -q 'hybra-welcome --first-run' /
 check "Welcome in app menu"                test -f /usr/share/applications/hybra-welcome.desktop
 check "kdialog installed"                  command -v kdialog
 check "Welcome skips when done"            bash -c 'mkdir -p /tmp/t4/.config/hybra && touch /tmp/t4/.config/hybra/welcome-done && env HOME=/tmp/t4 /usr/bin/hybra-welcome --first-run'
+check "assistant safety selftest"          env HOME=/tmp/t5 /usr/bin/hybra ask --selftest
+check "assistant without key fails nicely" bash -c 'env HOME=/tmp/t5 ANTHROPIC_API_KEY= /usr/bin/hybra ask hi 2>&1 | grep -q "hybra ask --setup"'
+check "assistant in app menu"              test -f /usr/share/applications/hybra-assistant.desktop
+check "Win+C opens assistant"              grep -q -A1 'hybra-assistant.desktop' /etc/xdg/kglobalshortcutsrc
+check "python3 present"                    command -v python3
 for c in reset-desktop welcome ask; do
   if grep -q "^  $c)" /usr/bin/hybra; then check "hybra $c exists" true; fi
 done
