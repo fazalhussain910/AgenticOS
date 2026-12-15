@@ -8,7 +8,7 @@ top.height = 2 * Math.floor(gridUnit * 1.6 / 2);
 
 var kickoff = top.addWidget("org.kde.plasma.kickoff");
 kickoff.currentConfigGroup = ["General"];
-kickoff.writeConfig("icon", "/usr/share/pixmaps/hybra-os-logo.svg");
+kickoff.writeConfig("icon", "/usr/share/pixmaps/hybra-os-logo.png");
 kickoff.currentConfigGroup = ["Shortcuts"];
 kickoff.writeConfig("global", "Alt+F1");
 
