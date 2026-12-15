@@ -6,12 +6,12 @@ is_swedish_locale() {
 
 # if CSM/Legacy show blocking message and power off
 if [[ ! -d /sys/firmware/efi ]]; then
-    legacy_boot_message="Bazzite har inte stöd för CSM/Legacy-start. Starta i inställningarna för UEFI/BIOS, inaktivera CSM/Legacy-läge och starta sedan om."
+    legacy_boot_message="Hybra OS har inte stöd för CSM/Legacy-start. Starta i inställningarna för UEFI/BIOS, inaktivera CSM/Legacy-läge och starta sedan om."
     shutdown_button="Stäng av"
     if is_swedish_locale; then
-        legacy_boot_message="Bazzite har inte stöd för CSM/Legacy-start. Starta i inställningarna för UEFI/BIOS, inaktivera CSM/Legacy-läge och starta sedan om."
+        legacy_boot_message="Hybra OS har inte stöd för CSM/Legacy-start. Starta i inställningarna för UEFI/BIOS, inaktivera CSM/Legacy-läge och starta sedan om."
     else
-        legacy_boot_message="Bazzite does not support CSM/Legacy Boot. Please boot into your UEFI/BIOS settings, disable CSM/Legacy Mode, and reboot."
+        legacy_boot_message="Hybra OS does not support CSM/Legacy Boot. Please boot into your UEFI/BIOS settings, disable CSM/Legacy Mode, and reboot."
         shutdown_button="Shutdown"
     fi
     yad --undecorated --on-top --timeout=0 --button="$shutdown_button:0" \
@@ -29,26 +29,28 @@ echo "$gb_memory"
 if [[ $memory -eq 0 ]]; then
  echo "could not determine memory. Exiting."
  return 1
-elif [[ $memory -lt  5000000 ]]; then
- echo "detected memory less than approx. 5GB, warning user"
+elif [[ $memory -lt  3500000 ]]; then
+ echo "detected memory less than approx. 3.5GB, warning user"
 else
  return 0
 fi
 serve_docs
    if is_swedish_locale; then
-       text="Du behöver <b>minst 8 GB systemminne</b> för att installera Bazzite.\n\nInstallationen misslyckas troligen med 4 GB minne eller mindre.\n\nIdentifierad mängd minne: $gb_memory\n\nLäs <a href=\"http://127.0.0.1:1290/Gaming/Hardware_compatibility_for_gaming/#minimum-system-requirements\">dokumentationen</a> om Bazzites lägsta systemkrav."
+       text="Du behöver <b>minst 8 GB systemminne</b> för att installera Hybra OS.\n\nInstallationen misslyckas troligen med 4 GB minne eller mindre.\n\nIdentifierad mängd minne: $gb_memory\n\nLäs <a href=\"http://127.0.0.1:1290/Gaming/Hardware_compatibility_for_gaming/#minimum-system-requirements\">dokumentationen</a> om lägsta systemkrav."
        title="För lite minne"
        shutdown_button="Stäng av"
    else
-       text="You need <b>at least 8GB of system memory</b>  to install Bazzite. \n\n Installation with 4GB or less memory will likely fail.\n\nDetected amount of memory: $gb_memory\n\n Please read <a href=\"http://127.0.0.1:1290/Gaming/Hardware_compatibility_for_gaming/#minimum-system-requirements\">here</a> about minimum system requirements for Bazzite."
+       text="Hybra OS recommends <b>at least 4GB of system memory</b>. \n\n Installing with less memory may fail.\n\nDetected amount of memory: $gb_memory\n\n Please read <a href=\"http://127.0.0.1:1290/Gaming/Hardware_compatibility_for_gaming/#minimum-system-requirements\">here</a> about minimum system requirements."
        title="Not enough memory"
        shutdown_button="Shutdown"
    fi
     while true; do
-    yad --undecorated --on-top --timeout=0 --button="$shutdown_button:0"  --warning --buttons-layout=center --text-align=center --title="$title" --text="$text"
+    yad --undecorated --on-top --timeout=0 --button="Continue anyway:1" --button="$shutdown_button:0"  --warning --buttons-layout=center --text-align=center --title="$title" --text="$text"
      case $? in
             0)  systemctl poweroff || shutdown -h now || true
             break
+            ;;
+            *)  break
             ;;
     esac
 done

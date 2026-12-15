@@ -33,7 +33,7 @@ tasks.currentConfigGroup = ["General"];
 tasks.writeConfig("launchers", [
     "preferred://filemanager",
     "preferred://browser",
-    "applications:org.gnome.Ptyxis.desktop",
+    "applications:org.kde.konsole.desktop",
     "applications:steam.desktop",
     "applications:io.github.kolunmi.Bazaar.desktop",
     "applications:systemsettings.desktop"

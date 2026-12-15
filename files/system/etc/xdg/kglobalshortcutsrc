@@ -25,7 +25,7 @@ _launch=Meta+I
 [services][org.kde.krunner.desktop]
 _launch=Meta+R	Alt+Space	Alt+F2	Search
 
-[services][org.gnome.Ptyxis.desktop]
+[services][org.kde.konsole.desktop]
 _launch=Ctrl+Alt+T
 
 [services][org.kde.plasma-systemmonitor.desktop]

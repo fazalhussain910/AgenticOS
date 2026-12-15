@@ -15,4 +15,9 @@ do
     echo "Hybra OS: not starting $(basename "$f") at login"
   fi
 done
+# Bazzite's own welcome app and announcements are not started (Hybra OS gets its own welcome app later)
+rm -f /etc/skel/.config/autostart/bazzite-portal.desktop
+for f in /etc/xdg/autostart/bazzite-announcement.desktop; do
+  [ -f "$f" ] && { sed -i '/^Hidden=/d' "$f"; echo "Hidden=true" >> "$f"; }
+done
 echo "Hybra OS performance defaults applied"
