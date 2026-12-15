@@ -1,0 +1,28 @@
+# Copy one archive.org ISO upload into the permanent "hybra-os" item,
+# so https://archive.org/download/hybra-os/hybra-os-live-amd64.iso is always the newest ISO.
+name: archive-latest
+on:
+  workflow_dispatch:
+    inputs:
+      item:
+        description: "archive.org item that holds the new ISO (e.g. hybra-os-20261215-1052)"
+        required: true
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Copy ISO into the permanent item
+        env:
+          IA_ACCESS_KEY: ${{ secrets.IA_ACCESS_KEY }}
+          IA_SECRET_KEY: ${{ secrets.IA_SECRET_KEY }}
+          ITEM: ${{ inputs.item }}
+        run: |
+          pip install --quiet internetarchive
+          mkdir -p ~/.config/internetarchive
+          printf '[s3]\naccess = %s\nsecret = %s\n' "$IA_ACCESS_KEY" "$IA_SECRET_KEY" > ~/.config/internetarchive/ia.ini
+          chmod 600 ~/.config/internetarchive/ia.ini
+          case "$ITEM" in hybra-os-[0-9]*) ;; *) echo "Item name must look like hybra-os-YYYYMMDD-HHMM"; exit 1;; esac
+          ia copy "$ITEM/hybra-os-live-amd64.iso" "hybra-os/hybra-os-live-amd64.iso" \
+            --metadata="mediatype:software" --metadata="title:Hybra OS installer ISO (latest)" \
+            --metadata="description:Always the newest Hybra OS ISO. Hybra OS by Fazal Hussain. Source: https://github.com/fazalhussain910/HybraOS"
+          echo "Latest: https://archive.org/download/hybra-os/hybra-os-live-amd64.iso" | tee -a "$GITHUB_STEP_SUMMARY"

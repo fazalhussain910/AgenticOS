@@ -124,3 +124,10 @@ jobs:
             --metadata="description:Hybra OS by Fazal Hussain. The best of every OS. The problems of none. Source: https://github.com/fazalhussain910/HybraOS" \
             --metadata="subject:linux;operating system;hybra-os"
           echo "ISO: https://archive.org/download/$ITEM/$ISO_NAME" | tee -a "$GITHUB_STEP_SUMMARY"
+          # Same permanent link for every release: copy (server-side) into the "hybra-os" item
+          sleep 120
+          ia copy "$ITEM/$ISO_NAME" "hybra-os/$ISO_NAME" \
+            --metadata="mediatype:software" --metadata="title:Hybra OS installer ISO (latest)" \
+            --metadata="description:Always the newest Hybra OS ISO. Hybra OS by Fazal Hussain. Source: https://github.com/fazalhussain910/HybraOS" \
+            && echo "Latest: https://archive.org/download/hybra-os/$ISO_NAME" | tee -a "$GITHUB_STEP_SUMMARY" \
+            || echo "Copy to the permanent item failed; run the archive-latest workflow later."
