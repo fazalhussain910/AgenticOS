@@ -21,6 +21,8 @@ ${bold}System${off}
   hybra boot              Show what slows down startup
   hybra zram zstd|lz4     zstd: fits more in RAM / lz4: lighter on the CPU (after reboot)
   hybra lite on|off       Low-RAM mode: background extras off (default) or back on
+  hybra drivers           Check that every device (graphics, Wi-Fi, sound...) has a driver
+  hybra drivers update    Download and install driver/firmware updates from the internet
 
 ${bold}Apps${off} ${dim}(from Flathub)${off}
   hybra search <name>     Find an app
@@ -78,6 +80,60 @@ set_layout() {
     || fail "Could not change the layout. Try: hybra fix"
   if [ "$1" = mac ]; then (setsid /usr/libexec/hybra/dock >/dev/null 2>&1 &); else pkill -u "$USER" -x crystal-dock 2>/dev/null; fi
   say "Done: $1 layout."
+}
+
+# ---------- drivers ----------
+# Linux ships most drivers inside the system itself, so "installing drivers" here means:
+# 1) check every device has a working driver, 2) download firmware updates (BIOS, SSD,
+# touchpad, dock...) from the vendor service LVFS, 3) update the system (new drivers come with it).
+drivers_check() {
+  say "Checking your hardware..."
+  local missing=0 kind
+  # One line per PCI device: class, name, driver
+  while IFS='|' read -r cls name drv; do
+    case "$cls" in
+      *VGA*|*3D*|*Display*) kind="Graphics" ;;
+      *Network*|*Ethernet*) kind="Network / Wi-Fi" ;;
+      *Audio*|*Multimedia*) kind="Sound" ;;
+      *Bluetooth*) kind="Bluetooth" ;;
+      *) continue ;;
+    esac
+    if [ -n "$drv" ]; then
+      printf '  %-16s %s\n  %-16s %s\n' "$kind" "$name" "" "${cyan}driver OK ($drv)${off}"
+    else
+      printf '  %-16s %s\n  %-16s %s\n' "$kind" "$name" "" "${red}no driver loaded${off}"; missing=$((missing+1))
+    fi
+  done < <(lspci -k 2>/dev/null | awk '
+    /^[0-9a-f]/ { if (n) print c "|" n "|" d; split($0,a,": "); c=$0; sub(/^[^ ]+ /,"",c); sub(/:.*/,"",c); n=a[2]; d="" }
+    /Kernel driver in use:/ { d=$NF }
+    END { if (n) print c "|" n "|" d }')
+  if lspci 2>/dev/null | grep -qi 'nvidia'; then
+    echo
+    echo "${bold}NVIDIA graphics found.${off} Hybra OS uses the open driver (nouveau) for it."
+    echo "Full NVIDIA gaming speed needs the NVIDIA edition of Hybra OS (planned)."
+  fi
+  echo
+  if [ $missing -eq 0 ]; then say "All important devices have a driver."; else
+    echo "${red}$missing device(s) without a driver.${off} Run: hybra drivers update   (then restart)"; fi
+  if command -v fwupdmgr >/dev/null; then
+    echo; say "Looking for firmware updates online..."
+    fwupdmgr refresh --force >/dev/null 2>&1
+    if fwupdmgr get-updates --no-unreported-check >/dev/null 2>&1; then
+      echo "Firmware updates are available. Install them with: hybra drivers update"
+    else
+      echo "No firmware updates right now."
+    fi
+  fi
+}
+
+drivers_update() {
+  say "1/2  Firmware (BIOS, SSD, touchpad...) from your hardware maker"
+  if command -v fwupdmgr >/dev/null; then
+    fwupdmgr refresh --force >/dev/null 2>&1
+    fwupdmgr update -y --no-reboot-check || echo "Nothing to update (or your device is not supported by LVFS)."
+  fi
+  say "2/2  System update (new drivers arrive with it)"
+  sudo bootc upgrade && say "Done. Restart the PC to use the new drivers."
 }
 
 need() { [ -n "$1" ] || fail "Please give an app name. Example: hybra $2 firefox"; }
@@ -318,6 +374,12 @@ case "${1:-help}" in
     l=$(cat "$HOME/.config/hybra/layout" 2>/dev/null || echo mac)
     set_layout "$l" "$2" ;;
   welcome) exec /usr/bin/hybra-welcome ;;
+  drivers|driver)
+    case "$2" in
+      update|download|install) drivers_update ;;
+      ""|check) drivers_check ;;
+      *) fail "Use: hybra drivers   or   hybra drivers update" ;;
+    esac ;;
   ask)     exec python3 /usr/libexec/hybra/assistant.py "${@:2}" ;;
   fix)
     echo "Restarting the desktop (your apps stay open)…"

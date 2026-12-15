@@ -24,7 +24,7 @@ ICON = "/usr/share/pixmaps/hybra-os-logo.png"
 ALLOWED = {
     "info", "update", "rollback", "status", "clean", "ram", "boot", "zram", "lite",
     "search", "install", "remove", "apps", "game", "mode", "shortcuts", "fix",
-    "layout", "reset-desktop", "welcome", "version", "help", "dev",
+    "layout", "reset-desktop", "welcome", "version", "help", "dev", "drivers",
 }
 SAFE_ARG = re.compile(r"^[A-Za-z0-9._+@:/=-]+$")
 

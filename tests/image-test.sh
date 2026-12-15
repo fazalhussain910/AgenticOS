@@ -23,6 +23,9 @@ check "hybra version prints"               env HOME=/tmp/t /usr/bin/hybra versio
 check "version is 1.0"                    bash -c "/usr/bin/hybra version | grep -q 1.0"
 check "hybra mode auto runs"               env HOME=/tmp/t /usr/bin/hybra mode auto
 check "hybra adapt runs"                   env HOME=/tmp/t2 /usr/bin/hybra adapt
+check "hybra drivers runs"                 env HOME=/tmp/t6 /usr/bin/hybra drivers
+check "lspci present (drivers check)"      command -v lspci
+check "fwupd present (firmware updates)"   command -v fwupdmgr
 check "unknown command fails"              bash -c '! env HOME=/tmp/t /usr/bin/hybra no-such-command'
 check "hybra layout saves choice"         bash -c 'env HOME=/tmp/t3 /usr/bin/hybra layout windows --yes && grep -qx windows /tmp/t3/.config/hybra/layout'
 check "hybra layout rejects bad name"      bash -c '! env HOME=/tmp/t3 /usr/bin/hybra layout bad --yes'

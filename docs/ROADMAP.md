@@ -25,7 +25,7 @@ a great developer setup and a built-in AI agent, all light enough for an 8 GB la
 - [ ] Each fix ships as an update (`hybra update`), no reinstall needed.
 
 ## After v1.0
-- v1.0.1: Mac-style desktop widgets (clock + weather tiles, music player below), Spotlight-style search in the middle of the screen (Alt+Space / Win+R).
+- v1.0.1: Mac-style desktop widgets (clock + weather tiles, music player below), Spotlight-style search in the middle of the screen (Alt+Space / Win+R). `hybra drivers` (checks every device has a driver, finds firmware updates online) and `hybra drivers update` (installs firmware + system driver updates). Wave dock (Crystal Dock).
 
 ## Later (after v1.0)
 - Mac-style dock magnification ("wave") needs a custom Plasma widget.
