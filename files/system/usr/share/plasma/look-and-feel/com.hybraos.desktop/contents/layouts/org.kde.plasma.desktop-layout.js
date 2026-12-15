@@ -6,7 +6,8 @@ var top = new Panel;
 top.location = "top";
 top.height = 2 * Math.floor(gridUnit * 1.6 / 2);
 
-var kickoff = top.addWidget("org.kde.plasma.kickoff");
+// Launchpad-style full-screen app grid (KDE "Application Dashboard"), opened by the Win key
+var kickoff = top.addWidget("org.kde.plasma.kickerdash");
 kickoff.currentConfigGroup = ["General"];
 kickoff.writeConfig("icon", "/usr/share/pixmaps/hybra-os-logo.png");
 kickoff.currentConfigGroup = ["Shortcuts"];
