@@ -41,16 +41,17 @@ tasks.writeConfig("launchers", [
 ]);
 tasks.writeConfig("iconSpacing", 2);
 
-// ---------- macOS-style desktop widgets (top-left): big clock + music player ----------
+// ---------- macOS-style desktop widgets (top-left) ----------
+// Row 1: clock + weather tiles; row 2: wide music player (like macOS Sonoma widgets).
 var desks = desktopsForActivity(currentActivity());
 if (desks.length > 0) {
     var home = desks[0];
-    var g = gridUnit;
-    var clock = home.addWidget("org.kde.plasma.digitalclock", 2 * g, 3 * g, 11 * g, 6 * g);
+    var g = gridUnit, x = 2 * g, y = 3 * g, t = 8 * g, gap = g;
+    var clock = home.addWidget("org.kde.plasma.digitalclock", x, y, t, t);
     clock.currentConfigGroup = ["Appearance"];
-    clock.writeConfig("showDate", true);
-    clock.writeConfig("dateFormat", "longDate");
-    home.addWidget("org.kde.plasma.mediacontroller", 2 * g, 10 * g, 18 * g, 7 * g);
+    clock.writeConfig("showDate", false);
+    home.addWidget("org.kde.plasma.weather", x + t + gap, y, t, t);
+    home.addWidget("org.kde.plasma.mediacontroller", x, y + t + gap, 2 * t + gap, t);
 }
 
 // ---------- wallpaper on every desktop ----------
