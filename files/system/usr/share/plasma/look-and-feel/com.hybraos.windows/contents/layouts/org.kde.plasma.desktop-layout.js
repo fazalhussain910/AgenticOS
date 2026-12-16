@@ -8,6 +8,8 @@ bar.height = 2 * Math.floor(gridUnit * 2.6 / 2);
 var start = bar.addWidget("org.kde.plasma.kickoff");
 start.currentConfigGroup = ["General"];
 start.writeConfig("icon", "/usr/share/pixmaps/hybra-os-logo.png");
+start.writeConfig("favorites", "preferred://browser,org.kde.dolphin.desktop,org.kde.konsole.desktop,systemsettings.desktop,io.github.kolunmi.Bazaar.desktop,hybra-welcome.desktop,hybra-assistant.desktop");
+start.writeConfig("favoritesPortedToKAstats", false);
 start.currentConfigGroup = ["Shortcuts"];
 start.writeConfig("global", "Alt+F1");
 

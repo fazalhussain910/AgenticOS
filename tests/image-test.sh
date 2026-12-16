@@ -33,6 +33,9 @@ check "Mac layout has desktop widgets"    grep -q 'org.kde.plasma.mediacontrolle
 check "wave dock built"                   test -x /usr/bin/crystal-dock
 check "wave dock libraries ok"            bash -c '! ldd /usr/bin/crystal-dock | grep -q "not found"'
 check "dock app list is quoted (all icons)" grep -q '^launchers="org.kde.dolphin;' /etc/xdg/crystal-dock/KDE/panel_1.conf
+check "debug tool hidden from menu"      grep -q '^NoDisplay=true' /usr/share/applications/org.kde.kdebugsettings.desktop
+check "no Bazzite app in menu"           bash -c '! grep -l "^Name=.*Bazzite" /usr/share/applications/*.desktop | xargs -r grep -L "^NoDisplay=true" | grep -q .'
+check "Launchpad favorites are Hybra"    grep -q hybra-welcome.desktop /usr/share/plasma/look-and-feel/com.hybraos.desktop/contents/layouts/org.kde.plasma.desktop-layout.js
 check "genie patch in dock"               test -f /usr/share/hybra/crystal-dock-genie.patch
 check "genie on in lite mode"             bash -c 'grep -A6 "    lite)" /usr/bin/hybra | grep -q "magiclampEnabled true"'
 check "wave dock preset"                  grep -q 'maximumIconSize=80' /etc/xdg/crystal-dock/KDE/appearance.conf

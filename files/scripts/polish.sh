@@ -21,6 +21,13 @@ rename_app org.kde.ark.desktop "Archive Utility"
 rename_app org.kde.kinfocenter.desktop "System Information"
 rename_app code.desktop "VS Code"
 
+# Hide developer/debug tools and leftover base-image (Bazzite) entries from the app menu
+hide_app() { local f=/usr/share/applications/$1; [ -f "$f" ] && { sed -i '/^NoDisplay=/d' "$f"; sed -i '0,/^\[Desktop Entry\]/s//[Desktop Entry]\nNoDisplay=true/' "$f"; }; return 0; }
+hide_app org.kde.kdebugsettings.desktop
+for f in /usr/share/applications/*.desktop; do
+  grep -q '^Name=.*Bazzite' "$f" && hide_app "$(basename "$f")"
+done
+
 # Boot splash: Hybra logo, then rebuild the initramfs so it shows at boot
 if [ -d /usr/share/plymouth/themes/spinner ]; then
   cp /usr/share/hybra/boot-watermark.png /usr/share/plymouth/themes/spinner/watermark.png

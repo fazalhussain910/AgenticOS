@@ -10,6 +10,8 @@ top.height = 2 * Math.floor(gridUnit * 1.6 / 2);
 var kickoff = top.addWidget("org.kde.plasma.kickerdash");
 kickoff.currentConfigGroup = ["General"];
 kickoff.writeConfig("icon", "/usr/share/pixmaps/hybra-os-logo.png");
+kickoff.writeConfig("favorites", "preferred://browser,org.kde.dolphin.desktop,org.kde.konsole.desktop,systemsettings.desktop,io.github.kolunmi.Bazaar.desktop,hybra-welcome.desktop,hybra-assistant.desktop");
+kickoff.writeConfig("favoritesPortedToKAstats", false);
 kickoff.currentConfigGroup = ["Shortcuts"];
 kickoff.writeConfig("global", "Alt+F1");
 
