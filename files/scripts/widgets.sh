@@ -4,9 +4,11 @@
 #    desktop clock, weather, music
 #  - KDE Control Station (Eliver Lara, https://github.com/EliverLara/kde-control-station):
 #    the Control Center in the top bar
+#  - Tahoe Launcher (Eliver Lara, https://github.com/EliverLara/TahoeLauncher): the Win-key app launcher
 set -euo pipefail
 LG_COMMIT=3d8e15cefabce15b8fe9d2799e79c33e91b5a5bd
 KCS_COMMIT=bb473188a19d6cbe89a9c1bb5b08c7ddc609375d
+TAHOE_COMMIT=cd16bce908083318066b4463a15cf6a17ee316cb
 DEST=/usr/share/plasma/plasmoids
 mkdir -p "$DEST"
 
@@ -41,5 +43,11 @@ mkdir -p "$DEST/$id"
 cp -r /tmp/kcs/package/. "$DEST/$id/"
 cp /tmp/kcs/LICENSE "$DEST/$id/LICENSE"
 
-rm -rf /tmp/lg /tmp/kcs
-echo "Hybra widgets installed: $(ls "$DEST" | grep -c -e macoswidgets -e KdeControlStation)"
+# ---- Tahoe Launcher ----
+fetch EliverLara/TahoeLauncher "$TAHOE_COMMIT" /tmp/tahoe
+id=$(plasmoid_id /tmp/tahoe/metadata.json)
+mkdir -p "$DEST/$id"
+cp -r /tmp/tahoe/metadata.json /tmp/tahoe/contents /tmp/tahoe/LICENSE "$DEST/$id/"
+
+rm -rf /tmp/lg /tmp/kcs /tmp/tahoe
+echo "Hybra widgets installed: $(ls "$DEST" | grep -c -e macoswidgets -e KdeControlStation -e TahoeLauncher)"

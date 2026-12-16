@@ -39,6 +39,8 @@ check "Launchpad favorites are Hybra"    grep -q hybra-welcome.desktop /usr/shar
 check "Liquid Glass clock widget"        test -f /usr/share/plasma/plasmoids/com.jaxparrow07.macoswidgets.clock-square/metadata.json
 check "Liquid Glass weather widget"      grep -q get.geojs.io /usr/share/plasma/plasmoids/com.jaxparrow07.macoswidgets.weather/contents/ui/main.qml
 check "Liquid Glass music widget"        test -f /usr/share/plasma/plasmoids/com.jaxparrow07.macoswidgets.music/metadata.json
+check "Tahoe Launcher (Win key menu)"    test -f /usr/share/plasma/plasmoids/TahoeLauncher/metadata.json
+check "Qt5Compat for the widgets"        test -d /usr/lib64/qt6/qml/Qt5Compat/GraphicalEffects
 check "Control Center widget"            test -f /usr/share/plasma/plasmoids/KdeControlStation/metadata.json
 check "widget licenses kept"             test -f /usr/share/plasma/plasmoids/KdeControlStation/LICENSE
 check "no Apple fonts shipped"           bash -c 'I=$(fc-match -f %{file} Inter:style=Regular); for f in $(find /usr/share/plasma/plasmoids/com.jaxparrow07.* -type f \( -iname "sf*" -o -iname "ios*" \)); do cmp -s "$f" "$I" || exit 1; done'

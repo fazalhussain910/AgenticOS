@@ -6,10 +6,14 @@ var top = new Panel;
 top.location = "top";
 top.height = 2 * Math.floor(gridUnit * 1.6 / 2);
 
-// Launchpad-style full-screen app grid (KDE "Application Dashboard"), opened by the Win key
-var kickoff = top.addWidget("org.kde.plasma.kickerdash");
+// macOS-style app launcher, opened by the Win key: Tahoe Launcher (Eliver Lara, GPL);
+// falls back to KDE's full-screen Application Dashboard if it is missing.
+var tahoe = knownWidgetTypes.indexOf("TahoeLauncher") !== -1;
+var kickoff = top.addWidget(tahoe ? "TahoeLauncher" : "org.kde.plasma.kickerdash");
 kickoff.currentConfigGroup = ["General"];
 kickoff.writeConfig("icon", "/usr/share/pixmaps/hybra-os-logo.png");
+kickoff.writeConfig("useCustomButtonImage", true);
+kickoff.writeConfig("customButtonImage", "file:///usr/share/pixmaps/hybra-os-logo.png");
 kickoff.writeConfig("favorites", "preferred://browser,org.kde.dolphin.desktop,org.kde.konsole.desktop,systemsettings.desktop,io.github.kolunmi.Bazaar.desktop,hybra-welcome.desktop,hybra-assistant.desktop");
 kickoff.writeConfig("favoritesPortedToKAstats", false);
 kickoff.currentConfigGroup = ["Shortcuts"];

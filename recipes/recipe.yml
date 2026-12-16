@@ -18,6 +18,7 @@ modules:
         - gh
         - rsms-inter-fonts
         - kdialog
+        - qt6-qt5compat
   - type: files
     files:
       - source: system

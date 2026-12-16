@@ -271,7 +271,7 @@ mode() {
 }
 
 # Runs at every login: picks the right mode for this PC's RAM unless the user chose one.
-LAYOUT_VERSION=2   # bump when the default desktop (widgets, top bar) changes
+LAYOUT_VERSION=3   # bump when the default desktop (widgets, top bar) changes
 
 adapt() {
   mkdir -p "$HYBRA_CFG"

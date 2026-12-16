@@ -37,3 +37,4 @@ a great developer setup and a built-in AI agent, all light enough for an 8 GB la
 
 - Desktop widgets: [Liquid Glass KDE Widgets](https://github.com/jaxparrow07/liquidglass-kde-widgets) by Jack Faith, GPL-3.0 (clock, weather, music). Hybra changes: weather finds the city by itself; bundled Apple SF fonts replaced by Inter.
 - Control Center: [KDE Control Station](https://github.com/EliverLara/kde-control-station) by Eliver Lara, GPL-3.0.
+- App launcher (Win key): [Tahoe Launcher](https://github.com/EliverLara/TahoeLauncher) by Eliver Lara, GPL.
