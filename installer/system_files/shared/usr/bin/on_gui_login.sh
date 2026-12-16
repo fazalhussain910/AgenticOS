@@ -1,5 +1,4 @@
 #!/usr/bin/bash
-conky -c /usr/share/conky/conky.conf &
 is_swedish_locale() {
     [[ "${LC_MESSAGES:-${LANG:-C}}" == sv* ]]
 }
@@ -67,27 +66,25 @@ welcome_dialog() {
     _EXITLOCK=1
     _RETVAL=0
     local welcome_text="
-Welcome to the Live ISO for Bazzite\\!
+Welcome to Hybra OS\\!
 
-The Live ISO is designed for installation and troubleshooting.
-It does <b>not</b> have drivers and is <b>not capable of playing games.</b>
-
-Please <b>do not use it in benchmarks</b> as it
-does not represent the installed experience."
+You are running Hybra OS from the USB stick: look around, try it,
+then install it when you are ready.
+From USB it is slower than after installing."
     local welcome_title="Welcome"
-    local install_button="Install Bazzite"
+    local install_button="Install Hybra OS"
     local restore_button="Launch Bootloader Restoring tool"
-    local close_button="Close dialog"
+    local close_button="Try Hybra OS"
     if is_swedish_locale; then
         welcome_text="
-Välkommen till Bazzites Live ISO!\n
+Välkommen till Hybra OSs Live ISO!\n
 Live ISO-avbildningen är avsedd för installation och felsökning.
 Den har <b>inte</b> drivrutiner och kan <b>inte köra spel.</b>
 
 Använd den <b>inte för prestandatester</b> eftersom den
 inte representerar den installerade upplevelsen."
         welcome_title="Välkommen"
-        install_button="Installera Bazzite"
+        install_button="Installera Hybra OS"
         restore_button="Starta verktyget för återställning av starthanteraren"
         close_button="Stäng dialogrutan"
     fi
@@ -127,7 +124,7 @@ nvidia_hardware_helper() {
     if ! gpuinfo="$(timeout $timeout_seconds lspci -nn | grep '\[03')"; then
         return 124
     fi
-    image_name=$(timeout $timeout_seconds sudo podman images --format '{{ index .Names 0 }}\n' 'bazzite*')
+    image_name=$(timeout $timeout_seconds sudo podman images --format '{{ index .Names 0 }}\n' 'hybra-os*')
     if [ -z "$image_name" ]; then
         return 124
     fi
@@ -166,43 +163,43 @@ nvidia_hardware_helper() {
             image="amd_intel"
         fi
         #user facing text
-        title="Bazzite Hardware Helper"
-        image_detected="Detected Bazzite version: $(echo "$image_name" |  cut -d '/' -f3)\n\n"
-        qrencode -o "\$SUPPORT_QR" "https://discord.bazzite.gg"
-        support="\n\n\nPlease join our <a href=\"https://discord.bazzite.gg\"><b>Discord Server</b></a> (scan the QR code) for support."
+        title="Hybra OS Hardware Helper"
+        image_detected="Detected Hybra OS version: $(echo "$image_name" |  cut -d '/' -f3)\n\n"
+        qrencode -o "\$SUPPORT_QR" "https://github.com/fazalhussain910/HybraOS/issues"
+        support="\n\n\nPlease join our <a href=\"https://github.com/fazalhussain910/HybraOS/issues\"><b>help page</b></a> (scan the QR code) for support."
         heading_nvidia_deck="<b>STEAM GAMING MODE IN BETA ON NVIDIA HARDWARE</b>\n"
-        detected_nvidia_deck="WARNING: Nvidia GPU Support in Steam Gaming mode and on HTPCs is available as a beta with known issues that <b>cannot be fixed</b> by Bazzite.\n\n"
+        detected_nvidia_deck="WARNING: Nvidia GPU Support in Steam Gaming mode and on HTPCs is available as a beta with known issues that <b>cannot be fixed</b> by Hybra OS.\n\n"
         recommend_nvidia_deck="Unless you're a Linux driver developer, or looking for a known-broken toy to play with, we <b>strongly recommend</b> using one of our Desktop images without Steam Gaming Mode."
         heading_unsupported="<b>Unsupported Graphics Card</b>\n"
         detected_unsupported="We've detected you're using a now unsupported NVIDIA GPU.\nUnfortunately, we cannot provide good support for your hardware ourselves.\n"
         recommend_unsupported="Please read our <a href=\"http://127.0.0.1:1290/General/FAQ/#will-support-for-much-older-nvidia-graphics-cards-be-added\"><b>documentation</b></a> for more information.\n"
         heading_unknown="<b>Unknown Graphics Card</b>\n"
         detected_unknown="We could not identify your NVIDIA graphics card.\n"
-        recommend_unknown="It is not recommended to install Bazzite as we cannot guarantee your hardware will work."
+        recommend_unknown="It is not recommended to install Hybra OS as we cannot guarantee your hardware will work."
         heading_wrong_image="<b>WRONG IMAGE DETECTED</b>\n"
-        detected_wrong_image="Your $support_status NVIDIA graphics card needs a different version of Bazzite.\n"
+        detected_wrong_image="Your $support_status NVIDIA graphics card needs a different version of Hybra OS.\n"
         recommend_wrong_image="Pick $correct_image as your primary discrete GPU on the website to download and install the version with the correct graphics drivers instead. Please note that we do not offer a Steam Gaming Mode image for old Nvidia GPUs."
-        button1="I KNOW WHAT I AM DOING. Install Bazzite Anyway:0"
+        button1="I KNOW WHAT I AM DOING. Install Hybra OS Anyway:0"
         button2="Power Off:1"
         heading2="More Information"
         button3="More Information:2"
         if is_swedish_locale; then
-            title="Bazzite hårdvaruhjälp"
-            image_detected="Identifierad Bazzite-version: $(echo "$image_name" | cut -d '/' -f3)\n\n"
-            support="\n\n\nGå med i vår <a href=\"https://discord.bazzite.gg\"><b>Discord-server</b></a> (skanna QR-koden) för att få hjälp."
+            title="Hybra OS hårdvaruhjälp"
+            image_detected="Identifierad Hybra OS-version: $(echo "$image_name" | cut -d '/' -f3)\n\n"
+            support="\n\n\nGå med i vår <a href=\"https://github.com/fazalhussain910/HybraOS/issues\"><b>Discord-server</b></a> (skanna QR-koden) för att få hjälp."
             heading_nvidia_deck="<b>STEAMS SPELLÄGE ÄR BETA PÅ NVIDIA-HÅRDVARA</b>\n"
-            detected_nvidia_deck="VARNING: Stöd för Nvidia-GPU:er i Steams spelläge och på HTPC:er är en beta med kända problem som Bazzite <b>inte kan åtgärda</b>.\n\n"
+            detected_nvidia_deck="VARNING: Stöd för Nvidia-GPU:er i Steams spelläge och på HTPC:er är en beta med kända problem som Hybra OS <b>inte kan åtgärda</b>.\n\n"
             recommend_nvidia_deck="Om du inte utvecklar Linux-drivrutiner eller vill experimentera med något som är känt för att inte fungera, <b>rekommenderar vi starkt</b> en av våra skrivbordsavbildningar utan Steams spelläge."
             heading_unsupported="<b>Grafikkortet stöds inte</b>\n"
             detected_unsupported="Vi har identifierat att du använder en Nvidia-GPU som inte längre stöds.\nTyvärr kan vi inte själva ge bra stöd för din maskinvara.\n"
             recommend_unsupported="Läs vår <a href=\"http://127.0.0.1:1290/General/FAQ/#will-support-for-much-older-nvidia-graphics-cards-be-added\"><b>dokumentation</b></a> för mer information.\n"
             heading_unknown="<b>Okänt grafikkort</b>\n"
             detected_unknown="Vi kunde inte identifiera din Nvidia-GPU.\n"
-            recommend_unknown="Vi rekommenderar inte att du installerar Bazzite, eftersom vi inte kan garantera att din maskinvara fungerar."
+            recommend_unknown="Vi rekommenderar inte att du installerar Hybra OS, eftersom vi inte kan garantera att din maskinvara fungerar."
             heading_wrong_image="<b>FEL AVBILDNING IDENTIFIERAD</b>\n"
-            detected_wrong_image="Din Nvidia-GPU med statusen $support_status behöver en annan Bazzite-version.\n"
+            detected_wrong_image="Din Nvidia-GPU med statusen $support_status behöver en annan Hybra OS-version.\n"
             recommend_wrong_image="Välj $correct_image som \"tillverkare av din primära GPU\" på webbplatsen för att hämta och installera rätt version."
-            button1="JAG VET VAD JAG GÖR. Installera Bazzite ändå:0"
+            button1="JAG VET VAD JAG GÖR. Installera Hybra OS ändå:0"
             button2="Stäng av:1"
             heading2="Mer information"
             button3="Mer information:2"
@@ -284,9 +281,9 @@ for device in "${!mount[@]}"; do
             grub=("$dir"/grub*.efi)
             (( ! ${#grub[@]} )) && continue
             if [[ "$BAZZITE_INSTALLER_LOCALE" == sv* ]]; then
-                                echo "GRUB-starthanteraren verkar vara installerad på $device vid ${dir#$mnt}\nBazzite <a href=\"http://127.0.0.1:1290/General/Installation_Guide/troubleshoot_guide/#error-code-1\">har inte stöd för dubbelstart med någon annan Linux-installation.</a>\nInstallationer på denna disk som försöker återanvända EFI-partitionen kommer att misslyckas.\nInstallera antingen Bazzite på en annan disk eller ta bort denna partition eller starthanterare.\n\nSe <a href=\"http://127.0.0.1:1290/General/Installation_Guide/troubleshoot_guide/#how-to-remove-an-orphaned-copy-of-grub\">dokumentationen</a> för anvisningar.\n"
+                                echo "GRUB-starthanteraren verkar vara installerad på $device vid ${dir#$mnt}\nHybra OS <a href=\"http://127.0.0.1:1290/General/Installation_Guide/troubleshoot_guide/#error-code-1\">har inte stöd för dubbelstart med någon annan Linux-installation.</a>\nInstallationer på denna disk som försöker återanvända EFI-partitionen kommer att misslyckas.\nInstallera antingen Hybra OS på en annan disk eller ta bort denna partition eller starthanterare.\n\nSe <a href=\"http://127.0.0.1:1290/General/Installation_Guide/troubleshoot_guide/#how-to-remove-an-orphaned-copy-of-grub\">dokumentationen</a> för anvisningar.\n"
                             else
-                                echo "Another Linux bootloader seems to be installed on $device at ${dir#$mnt}\n.Bazzite <a href=\"http://127.0.0.1:1290/General/Installation_Guide/troubleshoot_guide/#error-code-1\">does not support dualbooting with any other Linux.</a> \nInstalling Bazzite to this drive  will fail.\nEither Bazzite 1) must be installed to a different disk, or 2) this boot loader must be removed. The installed Linux, if still functional, will no longer be bootable if you proceed with option 2). \n\nPlease see the <a href=\"http://127.0.0.1:1290/General/Installation_Guide/troubleshoot_guide/#how-to-remove-an-orphaned-copy-of-grub\">documentation</a> for instructions.\n"
+                                echo "Another Linux bootloader seems to be installed on $device at ${dir#$mnt}\n.Hybra OS <a href=\"http://127.0.0.1:1290/General/Installation_Guide/troubleshoot_guide/#error-code-1\">does not support dualbooting with any other Linux.</a> \nInstalling Hybra OS to this drive  will fail.\nEither Hybra OS 1) must be installed to a different disk, or 2) this boot loader must be removed. The installed Linux, if still functional, will no longer be bootable if you proceed with option 2). \n\nPlease see the <a href=\"http://127.0.0.1:1290/General/Installation_Guide/troubleshoot_guide/#how-to-remove-an-orphaned-copy-of-grub\">documentation</a> for instructions.\n"
                            fi
                   done
     ' || true)

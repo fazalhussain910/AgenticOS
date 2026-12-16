@@ -271,11 +271,11 @@ sway*) desktop_env=sway ;;
 xfce*) desktop_env=xfce ;;
 esac
 
-# Install conky to display hardware information on the desktop
-# Excluded from GNOME for the time being
-if [[ $desktop_env == kde ]]; then
-    dnf install -qy --setopt=install_weak_deps=0 conky
-fi
+# Hybra OS: no conky hardware text on the live desktop, and no installer icon on the
+# desktop (it would cover the clock widget; the installer is in the dock and the welcome dialog)
+for f in /usr/libexec/livesys/sessions.d/livesys-kde; do
+    [ -f "$f" ] && sed -i -e '/Desktop.*liveinst/d' -e '/liveinst.*Desktop/d' "$f" || :
+done
 
 # Don't start Steam at login
 rm -vf /etc/skel/.config/autostart/steam*.desktop
