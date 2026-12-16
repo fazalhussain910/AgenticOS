@@ -11,6 +11,8 @@ dnf5 install -y $BUILD_DEPS
 mkdir -p /tmp/crystal-dock && cd /tmp/crystal-dock
 git init -q && git remote add origin https://github.com/dangvd/crystal-dock
 git fetch -q --depth 1 origin "$COMMIT" && git checkout -q FETCH_HEAD
+# Hybra patch: tell KWin where each dock icon is, so the genie (Magic Lamp) flies into it
+git apply /usr/share/hybra/crystal-dock-genie.patch
 cmake -S src -B build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel
 cmake --install build

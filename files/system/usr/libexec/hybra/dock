@@ -3,5 +3,10 @@
 layout=$(cat "$HOME/.config/hybra/layout" 2>/dev/null || echo mac)
 [ "$layout" = mac ] || exit 0
 command -v crystal-dock >/dev/null || exit 0
+# Fix docks made by v1.0 (an unquoted ";" cut the app list down to Files only)
+conf="$HOME/.config/crystal-dock/KDE/panel_1.conf"
+if [ -f "$conf" ] && grep -qx 'launchers=org.kde.dolphin' "$conf"; then
+  sed -i 's|^launchers=org.kde.dolphin$|launchers="org.kde.dolphin;org.mozilla.firefox;org.kde.konsole;steam;io.github.kolunmi.Bazaar;systemsettings;code;hybra-launchpad"|' "$conf"
+fi
 pgrep -u "$USER" -x crystal-dock >/dev/null && exit 0
 exec crystal-dock

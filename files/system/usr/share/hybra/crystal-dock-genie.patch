@@ -1,0 +1,67 @@
+diff --git a/src/display/kde_window_manager.cc b/src/display/kde_window_manager.cc
+index b71a20d..6d4638e 100644
+--- a/src/display/kde_window_manager.cc
++++ b/src/display/kde_window_manager.cc
+@@ -133,6 +133,16 @@ bool KdeWindowManager::showingDesktop_;
+   }
+ }
+ 
++/* static */ void KdeWindowManager::setMinimizedGeometry(
++    void* window_handle, struct wl_surface* panel, int x, int y, int width, int height) {
++  auto* window = static_cast<struct org_kde_plasma_window*>(window_handle);
++  if (window && panel && windows_.count(window) > 0 && width > 0 && height > 0) {
++    org_kde_plasma_window_set_minimized_geometry(
++        window, panel, static_cast<uint32_t>(x), static_cast<uint32_t>(y),
++        static_cast<uint32_t>(width), static_cast<uint32_t>(height));
++  }
++}
++
+ /*static*/ void KdeWindowManager::closeWindow(void* window_handle) {
+   auto* window = static_cast<struct org_kde_plasma_window*>(window_handle);
+   if (window) {
+diff --git a/src/display/kde_window_manager.h b/src/display/kde_window_manager.h
+index b67f950..64b7d2f 100644
+--- a/src/display/kde_window_manager.h
++++ b/src/display/kde_window_manager.h
+@@ -60,6 +60,8 @@ class KdeWindowManager : public QObject {
+   static void activateOrMinimizeWindow(void* window);
+   static void minimizeWindow(void* window);
+   static void closeWindow(void* window);
++  // Hybra OS: where the window's dock icon is (for the Magic Lamp / genie minimize effect).
++  static void setMinimizedGeometry(void* window, struct wl_surface* panel, int x, int y, int width, int height);
+   static bool showingDesktop();
+   static void setShowingDesktop(bool show);
+ 
+diff --git a/src/view/program.cc b/src/view/program.cc
+index 565761f..a2110b3 100644
+--- a/src/view/program.cc
++++ b/src/view/program.cc
+@@ -29,6 +29,8 @@
+ #include <QTimer>
+ 
+ #include "display/window_system.h"
++#include "display/kde_window_manager.h"
++#include <qpa/qplatformnativeinterface.h>
+ 
+ #include "dock_panel.h"
+ #include <utils/draw_utils.h>
+@@ -82,6 +84,19 @@ void Program::init() {
+ }
+ 
+ void Program::draw(QPainter *painter) const {
++  // Hybra OS: tell KWin where this icon is, so minimizing (Magic Lamp / genie)
++  // flies into the dock icon.
++  if (!tasks_.empty() && parent_->windowHandle() != nullptr) {
++    auto* native = QGuiApplication::platformNativeInterface();
++    auto* surface = native ? static_cast<struct wl_surface*>(
++        native->nativeResourceForWindow("surface", parent_->windowHandle())) : nullptr;
++    if (surface != nullptr) {
++      for (const auto& task : tasks_) {
++        KdeWindowManager::setMinimizedGeometry(
++            task.window, surface, left_, top_, getWidth(), getHeight());
++      }
++    }
++  }
+   painter->save();
+   painter->setRenderHint(QPainter::Antialiasing);
+   auto taskCount = static_cast<int>(tasks_.size());

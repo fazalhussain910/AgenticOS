@@ -204,7 +204,7 @@ apply_mode() {
       kwin_set Plugins blurEnabled false
       kwin_set Plugins contrastEnabled false
       kwin_set Plugins wobblywindowsEnabled false
-      kwin_set Plugins magiclampEnabled false
+      kwin_set Plugins magiclampEnabled true    # genie stays: it is light
       kwin_set Plugins slidingpopupsEnabled false
       kwrite_anim 0.35
       balooctl6 disable >/dev/null 2>&1 || true
