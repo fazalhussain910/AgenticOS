@@ -36,6 +36,12 @@ check "dock app list is quoted (all icons)" grep -q '^launchers="org.kde.dolphin
 check "debug tool hidden from menu"      grep -q '^NoDisplay=true' /usr/share/applications/org.kde.kdebugsettings.desktop
 check "no Bazzite app in menu"           bash -c '! grep -l "^Name=.*Bazzite" /usr/share/applications/*.desktop | xargs -r grep -L "^NoDisplay=true" | grep -q .'
 check "Launchpad favorites are Hybra"    grep -q hybra-welcome.desktop /usr/share/plasma/look-and-feel/com.hybraos.desktop/contents/layouts/org.kde.plasma.desktop-layout.js
+check "Liquid Glass clock widget"        test -f /usr/share/plasma/plasmoids/com.jaxparrow07.macoswidgets.clock-square/metadata.json
+check "Liquid Glass weather widget"      grep -q get.geojs.io /usr/share/plasma/plasmoids/com.jaxparrow07.macoswidgets.weather/contents/ui/main.qml
+check "Liquid Glass music widget"        test -f /usr/share/plasma/plasmoids/com.jaxparrow07.macoswidgets.music/metadata.json
+check "Control Center widget"            test -f /usr/share/plasma/plasmoids/KdeControlStation/metadata.json
+check "widget licenses kept"             test -f /usr/share/plasma/plasmoids/KdeControlStation/LICENSE
+check "no Apple fonts shipped"           bash -c 'I=$(fc-match -f %{file} Inter:style=Regular); for f in $(find /usr/share/plasma/plasmoids/com.jaxparrow07.* -type f \( -iname "sf*" -o -iname "ios*" \)); do cmp -s "$f" "$I" || exit 1; done'
 check "genie patch in dock"               test -f /usr/share/hybra/crystal-dock-genie.patch
 check "genie on in lite mode"             bash -c 'grep -A6 "    lite)" /usr/bin/hybra | grep -q "magiclampEnabled true"'
 check "wave dock preset"                  grep -q 'maximumIconSize=80' /etc/xdg/crystal-dock/KDE/appearance.conf

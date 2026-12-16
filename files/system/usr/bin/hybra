@@ -259,7 +259,7 @@ mode() {
     auto|"")
       rm -f "$HYBRA_CFG/manual"
       local t; t=$(auto_tier)
-      apply_mode "$t" && echo "$t" > "$HYBRA_CFG/applied"
+      apply_mode "$t" && echo "$t" > "$HYBRA_CFG/applied2"
       say "Auto mode: this PC has $(( $(mem_kb) / 1024 / 1024 + 1 )) GB RAM, so Hybra uses: $t"
       ;;
     lite|balanced|beauty|turbo|performance)
@@ -271,12 +271,19 @@ mode() {
 }
 
 # Runs at every login: picks the right mode for this PC's RAM unless the user chose one.
+LAYOUT_VERSION=2   # bump when the default desktop (widgets, top bar) changes
+
 adapt() {
   mkdir -p "$HYBRA_CFG"
+  # New desktop layout shipped in an update? Put it on once (after Plasma has started).
+  if [ "$(cat "$HYBRA_CFG/layout-version" 2>/dev/null)" != "$LAYOUT_VERSION" ] && [ -n "$DISPLAY$WAYLAND_DISPLAY" ]; then
+    echo "$LAYOUT_VERSION" > "$HYBRA_CFG/layout-version"
+    ( sleep 8; set_layout "$(cat "$HYBRA_CFG/layout" 2>/dev/null || echo mac)" --yes >/dev/null 2>&1 ) &
+  fi
   [ -f "$HYBRA_CFG/manual" ] && exit 0
   local t; t=$(auto_tier)
-  [ "$(cat "$HYBRA_CFG/applied" 2>/dev/null)" = "$t" ] && exit 0
-  apply_mode "$t" && echo "$t" > "$HYBRA_CFG/applied"
+  [ "$(cat "$HYBRA_CFG/applied2" 2>/dev/null)" = "$t" ] && exit 0
+  apply_mode "$t" && echo "$t" > "$HYBRA_CFG/applied2"
 }
 kwrite_anim() { kwriteconfig6 --file kdeglobals --group KDE --key AnimationDurationFactor "$1"; }
 

@@ -1,0 +1,35 @@
+diff --git a/packages/weather/contents/ui/main.qml b/packages/weather/contents/ui/main.qml
+index 2ea4115..4e40c75 100644
+--- a/packages/weather/contents/ui/main.qml
++++ b/packages/weather/contents/ui/main.qml
+@@ -41,6 +41,30 @@ PlasmoidItem {
+         temperatureUnit: plasmoid.configuration.temperatureUnit
+     }
+ 
++    // Hybra OS: on first run (still the default city) find the city from the internet
++    // connection, so the widget works without any setup.
++    Timer {
++        interval: 1500
++        running: plasmoid.configuration.location === "New York"
++        repeat: false
++        onTriggered: {
++            var x = new XMLHttpRequest();
++            x.onreadystatechange = function() {
++                if (x.readyState !== XMLHttpRequest.DONE || x.status !== 200) return;
++                try {
++                    var g = JSON.parse(x.responseText);
++                    if (g.city) {
++                        plasmoid.configuration.latitude = parseFloat(g.latitude);
++                        plasmoid.configuration.longitude = parseFloat(g.longitude);
++                        plasmoid.configuration.location = g.city;
++                    }
++                } catch (e) {}
++            };
++            x.open("GET", "https://get.geojs.io/v1/ip/geo.json");
++            x.send();
++        }
++    }
++
+     fullRepresentation: Item {
+         id: full
+ 

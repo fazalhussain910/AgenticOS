@@ -17,6 +17,8 @@ kickoff.writeConfig("global", "Alt+F1");
 
 top.addWidget("org.kde.plasma.appmenu");
 top.addWidget("org.kde.plasma.panelspacer");
+// macOS-style Control Center (KDE Control Station by Eliver Lara, GPL-3.0)
+if (knownWidgetTypes.indexOf("KdeControlStation") !== -1) top.addWidget("KdeControlStation");
 top.addWidget("org.kde.plasma.systemtray");
 top.addWidget("org.kde.plasma.marginsseparator");
 // clock like "Tue 15 Dec 9:52 PM"
@@ -60,19 +62,17 @@ if (!applicationExists("crystal-dock")) {
 }
 
 // ---------- macOS-style desktop widgets (top-left) ----------
-// Row 1: clock + weather tiles; row 2: wide music player (like macOS Sonoma widgets).
+// Liquid Glass widgets (Jack Faith, GPL-3.0): clock + weather tiles, wide music player below.
+// Falls back to the plain KDE widgets if they are missing.
 var desks = desktopsForActivity(currentActivity());
 if (desks.length > 0) {
     var home = desks[0];
-    var g = gridUnit, x = 2 * g, y = 3 * g, t = 8 * g, gap = g;
-    var clock = home.addWidget("org.kde.plasma.digitalclock", x, y, t, t);
-    clock.currentConfigGroup = ["Appearance"];
-    clock.writeConfig("showDate", true);
-    clock.writeConfig("dateDisplayFormat", 2);         // date under the time: "Tue, 15 Dec"
-    clock.writeConfig("dateFormat", "custom");
-    clock.writeConfig("customDateFormat", "ddd, d MMM");
-    home.addWidget("org.kde.plasma.weather", x + t + gap, y, t, t);
-    home.addWidget("org.kde.plasma.mediacontroller", x, y + t + gap, 2 * t + gap, t);
+    var g = gridUnit, x = 2 * g, y = 3 * g, t = 9 * g, gap = g;
+    var has = function (id) { return knownWidgetTypes.indexOf(id) !== -1; };
+    var lg = "com.jaxparrow07.macoswidgets.";
+    home.addWidget(has(lg + "clock-square") ? lg + "clock-square" : "org.kde.plasma.digitalclock", x, y, t, t);
+    home.addWidget(has(lg + "weather") ? lg + "weather" : "org.kde.plasma.weather", x + t + gap, y, t, t);
+    home.addWidget(has(lg + "music") ? lg + "music" : "org.kde.plasma.mediacontroller", x, y + t + gap, 2 * t + gap, t);
 }
 
 // ---------- wallpaper on every desktop ----------
